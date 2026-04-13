@@ -9,7 +9,30 @@ function getGreeting() {
   return 'Good Evening';
 }
 
-export default function GreetingSection() {
+export function TimeCard() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const formatted = now.toLocaleString('en-IN', {
+    day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+
+  return (
+    <div className="flex items-center gap-2 bg-white border border-gray-100 rounded-xl px-4 py-2.5 shadow-sm">
+      <div>
+        <p className="text-xs text-gray-400">Current Time</p>
+        <p className="text-sm font-semibold text-gray-800">{formatted}</p>
+      </div>
+      <MdAccessTime size={24} className="text-gray-400" />
+    </div>
+  );
+}
+
+export default function GreetingSection({ hideTimeCard = false }) {
   const user = useUser();
   const [now, setNow] = useState(new Date());
   useEffect(() => {
@@ -32,13 +55,15 @@ export default function GreetingSection() {
           You have {user?.pending_leaves || 2} leave request pending
         </p>
       </div>
-      <div className="flex items-center gap-2 bg-white border border-gray-100 rounded-xl px-4 py-2.5 shadow-sm">
-        <div>
-          <p className="text-xs text-gray-400">Current Time</p>
-          <p className="text-sm font-semibold text-gray-800">{formatted}</p>
+      {!hideTimeCard && (
+        <div className="flex items-center gap-2 bg-white border border-gray-100 rounded-xl px-4 py-2.5 shadow-sm">
+          <div>
+            <p className="text-xs text-gray-400">Current Time</p>
+            <p className="text-sm font-semibold text-gray-800">{formatted}</p>
+          </div>
+          <MdAccessTime size={24} className="text-gray-400" />
         </div>
-        <MdAccessTime size={24} className="text-gray-400" />
-      </div>
+      )}
     </div>
   );
 }

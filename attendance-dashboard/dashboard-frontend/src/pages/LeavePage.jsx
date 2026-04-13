@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import GreetingSection from '../components/GreetingSection.jsx';
+import GreetingSection, { TimeCard } from '../components/GreetingSection.jsx';
 import WeeklyLeaveChart from '../components/WeeklyLeaveChart.jsx';
 import MonthlyLeaveChart from '../components/MonthlyLeaveChart.jsx';
 import ConsumedLeaveTypes from '../components/ConsumedLeaveTypes.jsx';
@@ -12,17 +12,18 @@ export default function LeavePage() {
 
   return (
     <div className="space-y-4">
+      {/* Header row: greeting on left, time card + button on right corner */}
       <div className="flex items-start justify-between">
-        <GreetingSection />
-      </div>
-
-      <div className="flex justify-end">
-        <button
-          onClick={() => setShowModal(true)}
-          className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition shadow-sm"
-        >
-          + Apply Leave
-        </button>
+        <GreetingSection hideTimeCard />
+        <div className="flex flex-col items-end gap-2 shrink-0">
+          <TimeCard />
+          <button
+            onClick={() => setShowModal(true)}
+            className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition shadow-sm"
+          >
+            + Apply Leave
+          </button>
+        </div>
       </div>
 
       {/* Top row: WeeklyChart | MonthlyChart | ConsumedTypes */}
