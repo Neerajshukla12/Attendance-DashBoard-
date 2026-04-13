@@ -116,12 +116,16 @@ export default function TeamTable() {
                       </div>
                     </td>
                     {(m.history || []).slice(0, 3).map((h) => (
-                      <td key={h.date} className="py-2.5 text-center px-2">
-                        <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[h.status] || 'bg-gray-300'}`} />
+                      <td key={h.date} className="py-2.5 text-center px-2 text-sm">
+                        {h.status === 'present' ? '🟢' :
+                         h.status === 'wfh'     ? '🔵' :
+                         h.status === 'leave'   ? '🟡' : '🔴'}
                       </td>
                     ))}
-                    <td className="py-2.5 text-center px-2">
-                      <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[m.today_status] || 'bg-gray-300'}`} />
+                    <td className="py-2.5 text-center px-2 text-sm">
+                      {m.today_status === 'present' ? '🟢' :
+                       m.today_status === 'wfh'     ? '🔵' :
+                       m.today_status === 'leave'   ? '🟡' : '🔴'}
                     </td>
                     <td className="py-2.5 pl-3 text-base">
                       {m.today_status === 'present' ? '🟢' :
