@@ -89,7 +89,7 @@ export default function TeamTable() {
       ) : (
         <div className="overflow-auto scrollbar-hide max-h-64">
           <table className="w-full text-xs">
-            <thead>
+            <thead className="sticky top-0 bg-white z-10">
               <tr className="text-gray-400 border-b border-gray-100">
                 <th className="text-left pb-2 font-medium">Member</th>
                 {dayLabels.map((d) => (
