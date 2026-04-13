@@ -12,13 +12,17 @@ export default function ConsumedLeaveTypes() {
 
   useEffect(() => {
     fetchConsumedTypes()
-      .then(setTypes)
+      .then((data) => {
+        // Backend returns { total, out_of, types: [{code, name, used, total}] }
+        const arr = Array.isArray(data) ? data : (data.types || data);
+        setTypes(arr);
+      })
       .catch(() =>
         setTypes([
-          { label: 'PL', name: 'Privilege Leave', used: 6, total: 12 },
-          { label: 'CL', name: 'Casual Leave', used: 3, total: 6 },
-          { label: 'SL', name: 'Sick Leave', used: 2, total: 6 },
-          { label: 'ML', name: 'Maternity Leave', used: 0, total: 90 },
+          { code: 'PL', name: 'Privilege Leave', used: 8, total: 12 },
+          { code: 'CL', name: 'Casual Leave', used: 2, total: 12 },
+          { code: 'SL', name: 'Sick Leave', used: 5, total: 12 },
+          { code: 'ML', name: 'Maternity Leave', used: 0, total: 0 },
         ])
       );
   }, []);
@@ -26,7 +30,7 @@ export default function ConsumedLeaveTypes() {
   if (!types) return <div className="card h-48 animate-pulse bg-gray-100" />;
 
   const donutData = {
-    labels: types.map((t) => t.label),
+    labels: types.map((t) => t.code || t.label),
     datasets: [
       {
         data: types.map((t) => t.used),
@@ -55,7 +59,7 @@ export default function ConsumedLeaveTypes() {
         </div>
         <div className="flex-1 space-y-2">
           {types.map((t, i) => (
-            <div key={t.label}>
+            <div key={t.code || t.label || i}>
               <div className="flex justify-between text-xs mb-0.5">
                 <span className="font-medium text-gray-700">{t.name}</span>
                 <span className="text-gray-400">{t.used}/{t.total}</span>

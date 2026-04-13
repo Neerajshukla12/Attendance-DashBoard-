@@ -7,14 +7,14 @@ export default function StatsGrid() {
   useEffect(() => {
     fetchAttendanceStats()
       .then(setStats)
-      .catch(() => setStats({ avg_hours: 8.2, avg_checkin: '09:12 AM', on_time_pct: 92, avg_checkout: '06:18 PM' }));
+      .catch(() => setStats({ avg_hours: '7h 17mins', avg_checkin: '10:33 AM', on_time_arrival: '98.56%', avg_checkout: '6:45 PM' }));
   }, []);
 
   const items = stats
     ? [
-        { label: 'Avg. Working Hours', value: `${stats.avg_hours}h`, sub: 'per day' },
+        { label: 'Avg. Working Hours', value: stats.avg_hours, sub: 'per day' },
         { label: 'Avg. Check-In Time', value: stats.avg_checkin, sub: 'this month' },
-        { label: 'On-Time Arrival', value: `${stats.on_time_pct}%`, sub: 'this month' },
+        { label: 'On-Time Arrival', value: stats.on_time_arrival, sub: 'this month' },
         { label: 'Avg. Checkout Time', value: stats.avg_checkout, sub: 'this month' },
       ]
     : Array(4).fill(null);

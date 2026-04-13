@@ -11,7 +11,7 @@ export default function TodayCard() {
   useEffect(() => {
     fetchAttendanceStatus()
       .then(setStatus)
-      .catch(() => setStatus({ present: false, check_in: null, check_out: null, hours_worked: 0, total_hours: 9, overtime: 0 }))
+      .catch(() => setStatus({ present: false, check_in: null, check_out: null, effective_time: null, status: 'Absent' }))
       .finally(() => setLoading(false));
   }, []);
 
@@ -26,8 +26,14 @@ export default function TodayCard() {
     setMarking(false);
   };
 
-  const pct = status ? Math.round((status.hours_worked / status.total_hours) * 100) : 0;
-  const safeP = Math.min(pct, 100);
+  // effective_time is like "10:41" (hh:mm string) — convert to percentage of 9h day
+  const parseHours = (t) => {
+    if (!t) return 0;
+    const [h, m] = t.split(':').map(Number);
+    return h + (m || 0) / 60;
+  };
+  const hoursWorked = parseHours(status?.effective_time);
+  const safeP = Math.min(Math.round((hoursWorked / 9) * 100), 100);
 
   if (loading) return <div className="card h-40 animate-pulse bg-gray-100" />;
 
@@ -64,12 +70,12 @@ export default function TodayCard() {
               <p className="font-semibold text-gray-700">{status?.check_out || '—'}</p>
             </div>
             <div>
-              <p className="text-gray-400">Hours Worked</p>
-              <p className="font-semibold text-gray-700">{status?.hours_worked ?? 0}h</p>
+              <p className="text-gray-400">Effective Time</p>
+              <p className="font-semibold text-gray-700">{status?.effective_time || '—'}</p>
             </div>
             <div>
-              <p className="text-gray-400">Overtime</p>
-              <p className="font-semibold text-gray-700">{status?.overtime ?? 0}h</p>
+              <p className="text-gray-400">Status</p>
+              <p className="font-semibold text-gray-700">{status?.status || 'Absent'}</p>
             </div>
           </div>
           {!status?.present && (

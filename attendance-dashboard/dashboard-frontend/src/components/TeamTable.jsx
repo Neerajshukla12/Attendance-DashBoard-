@@ -10,11 +10,11 @@ export default function TeamTable() {
       .then(setTeam)
       .catch(() =>
         setTeam([
-          { id: 1, name: 'Aarav Shah', role: 'Developer', status: 'present', check_in: '09:05 AM' },
-          { id: 2, name: 'Priya Nair', role: 'Designer', status: 'present', check_in: '09:20 AM' },
-          { id: 3, name: 'Ravi Kumar', role: 'QA', status: 'absent', check_in: '—' },
-          { id: 4, name: 'Sneha Joshi', role: 'Backend', status: 'leave', check_in: '—' },
-          { id: 5, name: 'Amit Patel', role: 'DevOps', status: 'present', check_in: '08:55 AM' },
+          { id: 1, name: 'Shashank Shukla', role: 'Assistant React Developer', today_status: 'leave', today_time: '' },
+          { id: 2, name: 'Divyansh', role: 'Senior React Developer', today_status: 'present', today_time: '11:56 AM' },
+          { id: 3, name: 'Neha', role: 'Assistant Backend Developer', today_status: 'absent', today_time: '' },
+          { id: 4, name: 'Harsh Bhardwaj', role: 'Senior Backend Developer', today_status: 'wfh', today_time: '11:56 AM' },
+          { id: 5, name: 'Gaurang Binani', role: 'Dev-Ops', today_status: 'present', today_time: '11:56 AM' },
         ])
       )
       .finally(() => setLoading(false));
@@ -23,6 +23,7 @@ export default function TeamTable() {
   const badge = (s) => {
     if (s === 'present') return 'bg-green-100 text-green-700';
     if (s === 'absent') return 'bg-red-100 text-red-600';
+    if (s === 'wfh') return 'bg-blue-100 text-blue-700';
     return 'bg-yellow-100 text-yellow-700';
   };
 
@@ -48,11 +49,11 @@ export default function TeamTable() {
                   <td className="py-2 font-medium text-gray-700">{m.name}</td>
                   <td className="py-2 text-gray-500">{m.role}</td>
                   <td className="py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize ${badge(m.status)}`}>
-                      {m.status}
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize ${badge(m.today_status)}`}>
+                      {m.today_status}
                     </span>
                   </td>
-                  <td className="py-2 text-gray-500">{m.check_in}</td>
+                  <td className="py-2 text-gray-500">{m.today_time || '—'}</td>
                 </tr>
               ))}
             </tbody>

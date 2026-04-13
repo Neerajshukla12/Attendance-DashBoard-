@@ -7,19 +7,14 @@ export const getStatus = async (req, res) => {
       'SELECT * FROM attendance WHERE user_id = $1 AND date = $2',
       [1, today]
     );
-    const marked = result.rows.length > 0;
-    const now = new Date();
-    const deadline = new Date();
-    deadline.setHours(10, 0, 0, 0);
-    const timeLeftMs = Math.max(0, deadline - now);
-    const mins = Math.floor(timeLeftMs / 60000);
-    const secs = Math.floor((timeLeftMs % 60000) / 1000);
+    const present = result.rows.length > 0;
+    const row = present ? result.rows[0] : null;
     res.json({
-      marked,
-      status: marked ? result.rows[0].status : 'Absent',
-      timeLeft: `${mins}m ${secs}s`,
-      percentage: marked ? 78 : 33,
-      label: marked ? 'GOOD' : 'BAD',
+      present,
+      check_in: row?.arrival || null,
+      check_out: row?.departure || null,
+      effective_time: row?.effective_time || null,
+      status: present ? row.status : 'Absent',
     });
   } catch (err) {
     console.error('getStatus error:', err);
@@ -43,7 +38,7 @@ export const markPresent = async (req, res) => {
       'INSERT INTO attendance (user_id, date, status, arrival, departure, effective_time) VALUES ($1, $2, $3, $4, $5, $6)',
       [1, today, 'Present', arrival, null, null]
     );
-    res.json({ message: 'Marked present successfully', status: 'Present' });
+    res.json({ present: true, check_in: arrival, check_out: null, effective_time: null, status: 'Present' });
   } catch (err) {
     console.error('markPresent error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -55,10 +50,10 @@ export const getStats = async (req, res) => {
     const result = await pool.query('SELECT * FROM attendance_stats WHERE user_id = $1', [1]);
     if (result.rows.length === 0) {
       return res.json({
-        avgHours: '7h 17mins',
-        avgCheckin: '10:33 AM',
-        onTimeArrival: '98.56%',
-        avgCheckout: '10:33 AM',
+        avg_hours: '7h 17mins',
+        avg_checkin: '10:33 AM',
+        on_time_arrival: '98.56%',
+        avg_checkout: '6:45 PM',
       });
     }
     res.json(result.rows[0]);

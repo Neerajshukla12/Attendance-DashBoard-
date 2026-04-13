@@ -16,11 +16,9 @@ export default function WorkingHistory() {
       .then(setRows)
       .catch(() =>
         setRows([
-          { date: '10 Apr 2025', check_in: '09:05 AM', check_out: '06:10 PM', hours: 8.5, pct: 94 },
-          { date: '09 Apr 2025', check_in: '09:20 AM', check_out: '06:30 PM', hours: 8.2, pct: 91 },
-          { date: '08 Apr 2025', check_in: '09:00 AM', check_out: '06:00 PM', hours: 9.0, pct: 100 },
-          { date: '07 Apr 2025', check_in: '—', check_out: '—', hours: 0, pct: 0 },
-          { date: '06 Apr 2025', check_in: '09:10 AM', check_out: '05:55 PM', hours: 7.8, pct: 87 },
+          { date: new Date(), arrival: '11:12 AM', departure: '9:53 PM', effective_time: '10:41', criteria: 'meeting' },
+          { date: new Date(Date.now() - 86400000), arrival: '11:13 AM', departure: '6:01 PM', effective_time: '6:48', criteria: 'unmet' },
+          { date: new Date(Date.now() - 172800000), arrival: '11:14 AM', departure: '2:03 PM', effective_time: '2:49', criteria: 'action' },
         ])
       )
       .finally(() => setLoading(false));
@@ -52,35 +50,46 @@ export default function WorkingHistory() {
             <thead>
               <tr className="text-gray-400 border-b border-gray-100">
                 <th className="text-left pb-2 font-medium">Date</th>
-                <th className="text-left pb-2 font-medium">Check In</th>
-                <th className="text-left pb-2 font-medium">Check Out</th>
-                <th className="text-left pb-2 font-medium">Hours</th>
+                <th className="text-left pb-2 font-medium">Arrival</th>
+                <th className="text-left pb-2 font-medium">Departure</th>
+                <th className="text-left pb-2 font-medium">Effective</th>
                 <th className="text-left pb-2 font-medium">Progress</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} className="border-b border-gray-50 last:border-0">
-                  <td className="py-2 text-gray-600 font-medium">{r.date}</td>
-                  <td className="py-2 text-gray-500">{r.check_in}</td>
-                  <td className="py-2 text-gray-500">{r.check_out}</td>
-                  <td className="py-2 text-gray-700 font-semibold">{r.hours}h</td>
-                  <td className="py-2">
-                    <div className="w-8 h-8">
-                      <CircularProgressbar
-                        value={r.pct}
-                        text={`${r.pct}%`}
-                        styles={buildStyles({
-                          textSize: '28px',
-                          pathColor: r.pct >= 90 ? '#16a34a' : r.pct >= 60 ? '#2563eb' : '#dc2626',
-                          textColor: '#374151',
-                          trailColor: '#e5e7eb',
-                        })}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((r, i) => {
+                const parseH = (t) => {
+                  if (!t) return 0;
+                  const [h, m] = t.split(':').map(Number);
+                  return h + (m || 0) / 60;
+                };
+                const pct = Math.min(Math.round((parseH(r.effective_time) / 9) * 100), 100);
+                const dateStr = r.date
+                  ? new Date(r.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                  : '—';
+                return (
+                  <tr key={i} className="border-b border-gray-50 last:border-0">
+                    <td className="py-2 text-gray-600 font-medium">{dateStr}</td>
+                    <td className="py-2 text-gray-500">{r.arrival || '—'}</td>
+                    <td className="py-2 text-gray-500">{r.departure || '—'}</td>
+                    <td className="py-2 text-gray-700 font-semibold">{r.effective_time || '—'}</td>
+                    <td className="py-2">
+                      <div className="w-8 h-8">
+                        <CircularProgressbar
+                          value={pct}
+                          text={`${pct}%`}
+                          styles={buildStyles({
+                            textSize: '28px',
+                            pathColor: pct >= 90 ? '#16a34a' : pct >= 60 ? '#2563eb' : '#dc2626',
+                            textColor: '#374151',
+                            trailColor: '#e5e7eb',
+                          })}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

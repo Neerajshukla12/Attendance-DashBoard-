@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MdAccessTime } from 'react-icons/md';
+import { useUser } from '../context/UserContext.jsx';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -8,7 +9,8 @@ function getGreeting() {
   return 'Good Evening';
 }
 
-export default function GreetingSection({ user }) {
+export default function GreetingSection() {
+  const user = useUser();
   const [now, setNow] = useState(new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);

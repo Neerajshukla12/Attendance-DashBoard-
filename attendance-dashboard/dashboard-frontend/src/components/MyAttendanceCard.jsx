@@ -10,11 +10,13 @@ export default function MyAttendanceCard() {
     fetchMyAttendance()
       .then(setData)
       .catch(() =>
-        setData({ present: 18, absent: 3, leave: 1, total: 22, pct: 82 })
+        setData({ on_time: 1031, work_from_home: 191, late_attendance: 212, absent: 66, total: 1434, out_of: 1500, better_than: '91.3%' })
       );
   }, []);
 
   if (!data) return <div className="card h-36 animate-pulse bg-gray-100" />;
+
+  const pct = data.out_of > 0 ? Math.round((data.total / data.out_of) * 100) : 0;
 
   return (
     <div className="card">
@@ -22,8 +24,8 @@ export default function MyAttendanceCard() {
       <div className="flex items-center gap-5">
         <div className="w-20 h-20 shrink-0">
           <CircularProgressbar
-            value={data.pct}
-            text={`${data.pct}%`}
+            value={pct}
+            text={`${pct}%`}
             styles={buildStyles({
               textSize: '22px',
               pathColor: '#16a34a',
@@ -34,20 +36,20 @@ export default function MyAttendanceCard() {
         </div>
         <div className="flex-1 grid grid-cols-2 gap-y-2 text-xs">
           <div>
-            <p className="text-gray-400">Present</p>
-            <p className="font-bold text-gray-800">{data.present}</p>
+            <p className="text-gray-400">On Time</p>
+            <p className="font-bold text-gray-800">{data.on_time}</p>
           </div>
           <div>
             <p className="text-gray-400">Absent</p>
             <p className="font-bold text-gray-800">{data.absent}</p>
           </div>
           <div>
-            <p className="text-gray-400">On Leave</p>
-            <p className="font-bold text-gray-800">{data.leave}</p>
+            <p className="text-gray-400">WFH</p>
+            <p className="font-bold text-gray-800">{data.work_from_home}</p>
           </div>
           <div>
-            <p className="text-gray-400">Total Days</p>
-            <p className="font-bold text-gray-800">{data.total}</p>
+            <p className="text-gray-400">Better Than</p>
+            <p className="font-bold text-gray-800">{data.better_than}</p>
           </div>
         </div>
       </div>

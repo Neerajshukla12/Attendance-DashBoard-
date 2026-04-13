@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import GreetingSection from '../components/GreetingSection.jsx';
 import WeeklyLeaveChart from '../components/WeeklyLeaveChart.jsx';
 import MonthlyLeaveChart from '../components/MonthlyLeaveChart.jsx';
@@ -6,22 +6,14 @@ import ConsumedLeaveTypes from '../components/ConsumedLeaveTypes.jsx';
 import MyLeaves from '../components/MyLeaves.jsx';
 import LeaveRequests from '../components/LeaveRequests.jsx';
 import ApplyLeaveModal from '../components/ApplyLeaveModal.jsx';
-import { fetchUser } from '../api.js';
 
 export default function LeavePage() {
-  const [user, setUser] = useState(null);
   const [showModal, setShowModal] = useState(false);
-
-  useEffect(() => {
-    fetchUser()
-      .then(setUser)
-      .catch(() => setUser({ name: 'Atul Sharma', pending_leaves: 2, avatar: 'AS' }));
-  }, []);
 
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between">
-        <GreetingSection user={user} />
+        <GreetingSection />
       </div>
 
       <div className="flex justify-end">

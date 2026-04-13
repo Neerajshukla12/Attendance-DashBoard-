@@ -12,12 +12,14 @@ export default function MonthlyLeaveChart() {
 
   useEffect(() => {
     fetchMonthlyStats()
-      .then(setData)
+      .then((rows) => {
+        // Backend returns [{month, count}]
+        setData({ labels: rows.map((r) => r.month), counts: rows.map((r) => r.count) });
+      })
       .catch(() =>
         setData({
-          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-          approved: [3, 5, 2, 4, 1, 6],
-          rejected: [1, 0, 2, 1, 0, 1],
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          counts: [8, 12, 5, 3, 7, 4, 6, 9, 8, 4, 2, 1],
         })
       );
   }, []);
@@ -28,16 +30,9 @@ export default function MonthlyLeaveChart() {
     labels: data.labels,
     datasets: [
       {
-        label: 'Approved',
-        data: data.approved,
+        label: 'Leaves',
+        data: data.counts,
         backgroundColor: '#16a34a',
-        borderRadius: 4,
-        barThickness: 12,
-      },
-      {
-        label: 'Rejected',
-        data: data.rejected,
-        backgroundColor: '#fca5a5',
         borderRadius: 4,
         barThickness: 12,
       },

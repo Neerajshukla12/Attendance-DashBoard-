@@ -12,12 +12,14 @@ export default function WeeklyLeaveChart() {
 
   useEffect(() => {
     fetchWeeklyPattern()
-      .then(setData)
+      .then((rows) => {
+        // Backend returns [{day, count}] — use count as the single bar
+        setData({ labels: rows.map((r) => r.day), counts: rows.map((r) => r.count) });
+      })
       .catch(() =>
         setData({
-          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-          planned: [2, 1, 3, 0, 1],
-          unplanned: [0, 1, 0, 2, 0],
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          counts: [14, 8, 5, 22, 35, 3, 2],
         })
       );
   }, []);
@@ -28,18 +30,11 @@ export default function WeeklyLeaveChart() {
     labels: data.labels,
     datasets: [
       {
-        label: 'Planned',
-        data: data.planned,
+        label: 'Leaves',
+        data: data.counts,
         backgroundColor: '#2563eb',
         borderRadius: 4,
-        barThickness: 12,
-      },
-      {
-        label: 'Unplanned',
-        data: data.unplanned,
-        backgroundColor: '#bfdbfe',
-        borderRadius: 4,
-        barThickness: 12,
+        barThickness: 16,
       },
     ],
   };

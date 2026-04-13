@@ -4,17 +4,17 @@ import { applyLeave } from '../api.js';
 const LEAVE_TYPES = ['Casual Leave', 'Privilege Leave', 'Sick Leave', 'Maternity Leave'];
 
 export default function ApplyLeaveModal({ onClose, onSuccess }) {
-  const [form, setForm] = useState({ type: '', from: '', to: '', reason: '' });
+  const [form, setForm] = useState({ leaveType: '', fromDate: '', toDate: '', reason: '' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const days = form.from && form.to
-    ? Math.max(0, Math.ceil((new Date(form.to) - new Date(form.from)) / 86400000) + 1)
+  const days = form.fromDate && form.toDate
+    ? Math.max(0, Math.ceil((new Date(form.toDate) - new Date(form.fromDate)) / 86400000) + 1)
     : 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.type || !form.from || !form.to || !form.reason.trim()) {
+    if (!form.leaveType || !form.fromDate || !form.toDate || !form.reason.trim()) {
       setError('All fields are required.');
       return;
     }
@@ -42,8 +42,8 @@ export default function ApplyLeaveModal({ onClose, onSuccess }) {
           <div>
             <label className="text-xs font-medium text-gray-600 block mb-1">Leave Type</label>
             <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value })}
+              value={form.leaveType}
+              onChange={(e) => setForm({ ...form, leaveType: e.target.value })}
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
             >
               <option value="">Select type</option>
@@ -56,8 +56,8 @@ export default function ApplyLeaveModal({ onClose, onSuccess }) {
               <label className="text-xs font-medium text-gray-600 block mb-1">From</label>
               <input
                 type="date"
-                value={form.from}
-                onChange={(e) => setForm({ ...form, from: e.target.value })}
+                value={form.fromDate}
+                onChange={(e) => setForm({ ...form, fromDate: e.target.value })}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
@@ -65,8 +65,8 @@ export default function ApplyLeaveModal({ onClose, onSuccess }) {
               <label className="text-xs font-medium text-gray-600 block mb-1">To</label>
               <input
                 type="date"
-                value={form.to}
-                onChange={(e) => setForm({ ...form, to: e.target.value })}
+                value={form.toDate}
+                onChange={(e) => setForm({ ...form, toDate: e.target.value })}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
