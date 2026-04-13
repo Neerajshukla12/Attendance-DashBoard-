@@ -8,7 +8,7 @@ export default {
         'lexcorp-green': '#16a34a',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['ui-sans-serif', 'system-ui', 'sans-serif'],
       },
     },
   },

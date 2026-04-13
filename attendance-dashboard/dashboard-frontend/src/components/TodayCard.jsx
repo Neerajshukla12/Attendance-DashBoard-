@@ -98,15 +98,17 @@ export default function TodayCard() {
           </CircularProgressbarWithChildren>
         </div>
       </div>
-      {!status?.present && (
-        <button
-          onClick={handleMarkPresent}
-          disabled={marking}
-          className="mt-4 w-full py-2.5 text-sm font-semibold bg-blue-400 text-white rounded-xl hover:bg-blue-500 disabled:opacity-60 transition"
-        >
-          {marking ? 'Marking…' : 'Mark Present'}
-        </button>
-      )}
+      <button
+        onClick={!status?.present ? handleMarkPresent : undefined}
+        disabled={marking || status?.present}
+        className={`mt-4 w-full py-2.5 text-sm font-semibold rounded-xl transition
+          ${status?.present
+            ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
+            : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
+          }`}
+      >
+        {marking ? 'Marking…' : 'Mark Present'}
+      </button>
     </div>
   );
 }
