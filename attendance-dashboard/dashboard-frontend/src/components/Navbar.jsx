@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FiSearch, FiMail, FiBell } from 'react-icons/fi';
+import { FiSearch, FiMail, FiBell, FiMenu } from 'react-icons/fi';
 import { useUser } from '../context/UserContext.jsx';
 
 const navItems = [
@@ -10,14 +10,24 @@ const navItems = [
   { label: 'Performance', path: '/performance' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onHamburgerClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useUser();
 
   return (
     <header className="h-14 bg-white border-b border-gray-100 flex items-center px-4 gap-4 sticky top-0 z-20 shrink-0">
-      <nav className="flex items-center gap-1">
+      {/* Hamburger — mobile only */}
+      <button
+        onClick={onHamburgerClick}
+        className="md:hidden p-1.5 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition"
+        aria-label="Open menu"
+      >
+        <FiMenu size={22} />
+      </button>
+
+      {/* Nav links — desktop only */}
+      <nav className="hidden md:flex items-center gap-1">
         {navItems.map(({ label, path }) => {
           const active = location.pathname === path;
           return (
