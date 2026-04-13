@@ -93,27 +93,58 @@ export const getMyAttendance = async (req, res) => {
   }
 };
 
-// Derived from users table (team_members doesn't exist in attendance_db)
+// Derived from users table — returns today + last 3 days status per member
 export const getTeam = async (req, res) => {
   try {
     const users = await pool.query('SELECT * FROM users WHERE id != $1 ORDER BY id', [1]);
-    const today = new Date().toISOString().split('T')[0];
-    const todayAtt = await pool.query(
-      'SELECT user_id, status, arrival FROM attendance WHERE date = $1',
-      [today]
+
+    // Fetch attendance for today and last 3 days for all team members
+    const attResult = await pool.query(
+      `SELECT user_id, date, status, arrival
+       FROM attendance
+       WHERE date >= CURRENT_DATE - INTERVAL '3 days'
+         AND date <= CURRENT_DATE
+         AND user_id != $1
+       ORDER BY date DESC`,
+      [1]
     );
+
+    // Build map: { user_id: { 'YYYY-MM-DD': { status, arrival } } }
     const attMap = {};
-    todayAtt.rows.forEach((r) => { attMap[r.user_id] = r; });
+    attResult.rows.forEach((r) => {
+      const uid = r.user_id;
+      const d = new Date(r.date).toISOString().split('T')[0];
+      if (!attMap[uid]) attMap[uid] = {};
+      attMap[uid][d] = { status: r.status, arrival: r.arrival };
+    });
+
+    // Build date labels for last 3 days + today
+    const dates = [];
+    for (let i = 3; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dates.push(d.toISOString().split('T')[0]);
+    }
 
     const team = users.rows.map((u) => {
-      const att = attMap[u.id];
+      const userAtt = attMap[u.id] || {};
+      const history = dates.map((d) => {
+        const rec = userAtt[d];
+        return {
+          date: d,
+          status: rec ? rec.status.toLowerCase() : 'absent',
+          arrival: rec ? rec.arrival || '' : '',
+        };
+      });
+      const todayRec = history[history.length - 1];
       return {
         id: u.id,
         name: u.name,
         role: u.role,
         avatar: u.avatar,
-        today_status: att ? att.status.toLowerCase() : 'absent',
-        today_time: att ? att.arrival || '' : '',
+        today_status: todayRec.status,
+        today_time: todayRec.arrival,
+        history,
       };
     });
     res.json(team);

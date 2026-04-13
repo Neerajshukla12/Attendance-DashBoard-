@@ -24,10 +24,31 @@ function getInitials(name) {
   return (name || '').split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-// Build fake history for past 3 days based on a member index (deterministic)
-function mockPastStatus(memberId, daysAgo) {
-  const patterns = ['present', 'present', 'absent', 'wfh', 'leave'];
-  return patterns[(memberId + daysAgo) % patterns.length];
+function makeFallback() {
+  const statuses = [
+    ['leave', 'present', 'present', 'absent'],
+    ['present', 'present', 'wfh', 'present'],
+    ['absent', 'present', 'wfh', 'present'],
+    ['wfh', 'present', 'present', 'wfh'],
+    ['present', 'present', 'absent', 'present'],
+  ];
+  const members = [
+    { id: 1, name: 'Shashank Shukla', role: 'Assistant React Dev' },
+    { id: 2, name: 'Divyansh',         role: 'Senior React Dev' },
+    { id: 3, name: 'Neha',             role: 'Asst Backend Dev' },
+    { id: 4, name: 'Harsh Bhardwaj',   role: 'Senior Backend Dev' },
+    { id: 5, name: 'Gaurang Binani',   role: 'Dev-Ops' },
+  ];
+  return members.map((m, i) => {
+    const s = statuses[i];
+    const dates = Array.from({ length: 4 }, (_, j) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (3 - j));
+      return d.toISOString().split('T')[0];
+    });
+    const history = dates.map((date, j) => ({ date, status: s[j], arrival: '' }));
+    return { ...m, today_status: s[3], today_time: '', history };
+  });
 }
 
 export default function TeamTable() {
@@ -37,15 +58,7 @@ export default function TeamTable() {
   useEffect(() => {
     fetchTeam()
       .then(setTeam)
-      .catch(() =>
-        setTeam([
-          { id: 1, name: 'Shashank Shukla', role: 'Assistant React Dev', today_status: 'leave',   today_time: '' },
-          { id: 2, name: 'Divyansh',         role: 'Senior React Dev',    today_status: 'present', today_time: '11:56 AM' },
-          { id: 3, name: 'Neha',             role: 'Asst Backend Dev',    today_status: 'absent',  today_time: '' },
-          { id: 4, name: 'Harsh Bhardwaj',   role: 'Senior Backend Dev',  today_status: 'wfh',     today_time: '11:56 AM' },
-          { id: 5, name: 'Gaurang Binani',   role: 'Dev-Ops',             today_status: 'present', today_time: '11:56 AM' },
-        ])
-      )
+      .catch(() => setTeam(makeFallback()))
       .finally(() => setLoading(false));
   }, []);
 
@@ -102,14 +115,11 @@ export default function TeamTable() {
                         </div>
                       </div>
                     </td>
-                    {[3, 2, 1].map((d) => {
-                      const s = mockPastStatus(m.id, d);
-                      return (
-                        <td key={d} className="py-2.5 text-center px-2">
-                          <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[s]}`} />
-                        </td>
-                      );
-                    })}
+                    {(m.history || []).slice(0, 3).map((h) => (
+                      <td key={h.date} className="py-2.5 text-center px-2">
+                        <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[h.status] || 'bg-gray-300'}`} />
+                      </td>
+                    ))}
                     <td className="py-2.5 text-center px-2">
                       <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[m.today_status] || 'bg-gray-300'}`} />
                     </td>
