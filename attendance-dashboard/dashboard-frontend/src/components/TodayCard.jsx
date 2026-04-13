@@ -53,7 +53,7 @@ export default function TodayCard() {
   const pct = Math.min(Math.round((hoursWorked / 9) * 100), 100);
   const displayPct = status?.present ? pct : 33;
   const isGood = displayPct >= 80;
-  const pathColor = status?.present ? '#2563eb' : '#ef4444';
+  const pathColor = status?.present ? '#16a34a' : '#ef4444';
 
   if (loading) return <div className="card h-56 animate-pulse bg-gray-100 rounded-2xl" />;
 

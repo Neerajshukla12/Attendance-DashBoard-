@@ -23,43 +23,48 @@ function RingProgress({ effectiveTime, isToday }) {
   const sw = 3.5;
   const r = (size - sw) / 2;
   const circ = 2 * Math.PI * r;
+  const pctNum = Math.round((hours / TARGET) * 100);
+
+  let ring;
 
   if (!hours && !isToday) {
-    // Absent — empty dark ring
-    return (
+    ring = (
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1f2937" strokeWidth={sw}
           strokeDasharray={`${0.15 * circ} ${circ}`} strokeLinecap="round" />
       </svg>
     );
-  }
-
-  if (hours >= TARGET) {
-    // Overtime: full green ring + orange overtime portion
+  } else if (hours >= TARGET) {
     const maxOT = 3;
     const otPct = Math.min((hours - TARGET) / maxOT, 1);
-    return (
+    ring = (
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
-        {/* Full green ring */}
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#22c55e" strokeWidth={sw}
           strokeDasharray={`${circ} ${circ}`} />
-        {/* Orange overtime on top */}
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f97316" strokeWidth={sw}
           strokeDasharray={`${otPct * circ} ${circ}`} strokeLinecap="round" />
       </svg>
     );
+  } else {
+    const pct = hours / TARGET;
+    ring = (
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fbbf24" strokeWidth={sw}
+          strokeDasharray={`${pct * circ} ${circ}`} strokeLinecap="round" />
+      </svg>
+    );
   }
 
-  // Under target — yellow/amber partial ring
-  const pct = hours / TARGET;
   return (
-    <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fbbf24" strokeWidth={sw}
-        strokeDasharray={`${pct * circ} ${circ}`} strokeLinecap="round" />
-    </svg>
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      {ring}
+      <span className="absolute text-[8px] font-bold text-gray-700 leading-none">
+        {pctNum}%
+      </span>
+    </div>
   );
 }
 
