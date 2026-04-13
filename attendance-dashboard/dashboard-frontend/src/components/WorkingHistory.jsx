@@ -112,7 +112,7 @@ export default function WorkingHistory() {
             onClick={() => setShowDropdown((v) => !v)}
             className="flex items-center gap-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50 transition"
           >
-            {filter === 'All' || showAll ? 'Show All' : `Show ${filter}`}
+            {`Show ${filter}`}
             <span className="text-gray-400">▾</span>
           </button>
           {showDropdown && (
