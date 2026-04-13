@@ -1,11 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
-import { Doughnut } from 'react-chartjs-2';
 import { fetchConsumedTypes } from '../api.js';
 
-ChartJS.register(ArcElement, Tooltip);
-
 const COLORS = ['#0d9488', '#2563eb', '#f59e0b', '#ec4899'];
+
+function ConsumedRing({ types, totalUsed, totalAll }) {
+  const size = 112;
+  const sw = 8;
+  const r = (size - sw) / 2;
+  const circ = 2 * Math.PI * r;
+  const total = types.reduce((sum, t) => sum + (t.used || 0), 0) || 1;
+
+  let cumulative = 0;
+  const arcs = types.filter((t) => t.used > 0).map((t, i) => {
+    const pct = t.used / total;
+    const arc = { color: COLORS[i], dash: pct * circ, offset: -(cumulative * circ) };
+    cumulative += pct;
+    return arc;
+  });
+
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
+        {arcs.map((arc, i) => (
+          <circle key={i}
+            cx={size / 2} cy={size / 2} r={r}
+            fill="none"
+            stroke={arc.color}
+            strokeWidth={sw}
+            strokeDasharray={`${arc.dash} ${circ}`}
+            strokeDashoffset={arc.offset}
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <p className="text-base font-bold text-gray-800 leading-tight">{totalUsed}</p>
+        <div className="w-8 h-px bg-gray-300 my-0.5" />
+        <p className="text-xs text-gray-400 leading-tight">{totalAll}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function ConsumedLeaveTypes() {
   const [types, setTypes] = useState(null);
@@ -31,35 +67,12 @@ export default function ConsumedLeaveTypes() {
   const totalUsed = types.reduce((sum, t) => sum + (t.used || 0), 0);
   const totalAll  = types.reduce((sum, t) => sum + (t.total || 0), 0);
 
-  const donutData = {
-    datasets: [{
-      data: types.map((t) => t.used || 0.01), // tiny value so N/A types still show a segment
-      backgroundColor: COLORS,
-      borderWidth: 0,
-    }],
-  };
-
-  const donutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: { enabled: true } },
-    cutout: '72%',
-  };
-
   return (
     <div className="card">
       <h2 className="text-base font-semibold text-gray-800 mb-3">Consumed Leave Types</h2>
 
       <div className="flex gap-4 items-center">
-        {/* Donut with center text */}
-        <div className="relative w-28 h-28 shrink-0">
-          <Doughnut data={donutData} options={donutOptions} />
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-base font-bold text-gray-800 leading-tight">{totalUsed}</p>
-            <div className="w-8 h-px bg-gray-300 my-0.5" />
-            <p className="text-xs text-gray-400 leading-tight">{totalAll}</p>
-          </div>
-        </div>
+        <ConsumedRing types={types} totalUsed={totalUsed} totalAll={totalAll} />
 
         {/* Progress bars */}
         <div className="flex-1 space-y-2.5 overflow-y-auto scrollbar-hide max-h-40">
