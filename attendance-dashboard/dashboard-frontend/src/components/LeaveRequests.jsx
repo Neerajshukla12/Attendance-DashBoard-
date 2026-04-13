@@ -68,7 +68,7 @@ export default function LeaveRequests() {
         <div className="overflow-y-auto scrollbar-hide max-h-72">
           {/* Pending Leaves */}
           {data.pending.length > 0 && <>
-            <div className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Pending Leaves</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Pending Leaves</div>
             <div className="space-y-2 mb-3">
               {data.pending.map((r, idx) => (
                 <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-100">
@@ -88,7 +88,7 @@ export default function LeaveRequests() {
 
           {/* Leave History */}
           {data.history.length > 0 && <>
-            <div className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Leave History</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Leave History</div>
             <div className="space-y-2">
               {data.history.map((r, idx) => {
                 const ls = norm(r.status);
