@@ -29,7 +29,7 @@ export default function StatsGrid() {
               <Icon size={18} className={iconColor} />
             </div>
             <p className="text-xs text-gray-400 mt-1">{label}</p>
-            <p className={`text-lg font-bold leading-tight ${key === 'on_time_arrival' ? 'text-green-500' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold leading-tight ${key === 'on_time_arrival' ? 'text-green-500' : 'text-gray-800'}`}>
               {stats[key]}
             </p>
           </div>

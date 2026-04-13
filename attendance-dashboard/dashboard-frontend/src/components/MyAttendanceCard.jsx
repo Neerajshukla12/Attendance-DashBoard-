@@ -68,7 +68,7 @@ export default function MyAttendanceCard() {
         <div className="relative w-24 h-24 shrink-0">
           <Doughnut data={donutData} options={donutOptions} />
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-sm font-bold text-gray-800 leading-tight">{data.total}</p>
+            <p className="text-base font-bold text-gray-800 leading-tight">{data.total}</p>
             <p className="text-[10px] text-gray-400 leading-tight">/{data.out_of}</p>
           </div>
         </div>

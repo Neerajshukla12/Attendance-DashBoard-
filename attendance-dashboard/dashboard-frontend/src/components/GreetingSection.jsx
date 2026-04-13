@@ -48,7 +48,7 @@ export default function GreetingSection({ hideTimeCard = false }) {
   return (
     <div className="flex items-start justify-between mb-5">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-gray-900">
           {getGreeting()}, {user?.name?.split(' ')[0] || 'Atul'}!
         </h1>
         <p className="text-sm text-gray-500 mt-0.5">
