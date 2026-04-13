@@ -67,13 +67,37 @@ export default function LeaveRequests() {
       ) : (
         <div className="overflow-y-auto scrollbar-hide max-h-72">
           {/* Pending Leaves */}
-          {data.pending.length > 0 && (
-            <div>
-              <p className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Pending Leaves</p>
-              <div className="space-y-2">
-                {data.pending.map((r, idx) => (
-                  <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-100">
-                    <AvatarCircle name={r.name} idx={idx} />
+          {data.pending.length > 0 && <>
+            <div className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Pending Leaves</div>
+            <div className="space-y-2 mb-3">
+              {data.pending.map((r, idx) => (
+                <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-100">
+                  <AvatarCircle name={r.name} idx={idx} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
+                    <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
+                    <p className="text-[10px] text-gray-500 mt-0.5">
+                      {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
+                    </p>
+                  </div>
+                  <a href="#" className="text-[10px] text-blue-500 font-medium hover:underline shrink-0">View</a>
+                </div>
+              ))}
+            </div>
+          </>}
+
+          {/* Leave History */}
+          {data.history.length > 0 && <>
+            <div className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Leave History</div>
+            <div className="space-y-2">
+              {data.history.map((r, idx) => {
+                const ls = norm(r.status);
+                const statusColor = ls === 'approved' ? 'text-green-600 bg-green-50 border-green-100'
+                                  : ls === 'rejected' ? 'text-red-500 bg-red-50 border-red-100'
+                                  : 'text-gray-500 bg-gray-50 border-gray-100';
+                return (
+                  <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-xl border ${statusColor}`}>
+                    <AvatarCircle name={r.name} idx={idx + data.pending.length} />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
                       <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
@@ -81,42 +105,14 @@ export default function LeaveRequests() {
                         {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
                       </p>
                     </div>
-                    <a href="#" className="text-[10px] text-blue-500 font-medium hover:underline shrink-0">View</a>
+                    <span className={`text-[10px] font-semibold capitalize shrink-0 ${ls === 'approved' ? 'text-green-600' : 'text-red-500'}`}>
+                      {r.status}
+                    </span>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          )}
-
-          {/* Leave History */}
-          {data.history.length > 0 && (
-            <div>
-              <p className="sticky top-0 bg-white z-10 text-[10px] font-bold text-gray-400 uppercase tracking-wide py-1.5">Leave History</p>
-              <div className="space-y-2">
-                {data.history.map((r, idx) => {
-                  const ls = norm(r.status);
-                  const statusColor = ls === 'approved' ? 'text-green-600 bg-green-50 border-green-100'
-                                    : ls === 'rejected' ? 'text-red-500 bg-red-50 border-red-100'
-                                    : 'text-gray-500 bg-gray-50 border-gray-100';
-                  return (
-                    <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-xl border ${statusColor}`}>
-                      <AvatarCircle name={r.name} idx={idx + data.pending.length} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
-                        <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
-                        <p className="text-[10px] text-gray-500 mt-0.5">
-                          {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
-                        </p>
-                      </div>
-                      <span className={`text-[10px] font-semibold capitalize shrink-0 ${ls === 'approved' ? 'text-green-600' : 'text-red-500'}`}>
-                        {r.status}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          </>}
         </div>
       )}
     </div>
