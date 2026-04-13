@@ -1,0 +1,24 @@
+import axios from 'axios';
+
+const BASE = import.meta.env.VITE_API_URL || '/api';
+const api = axios.create({ baseURL: BASE });
+
+// User
+export const fetchUser = () => api.get('/user').then(r => r.data);
+
+// Attendance
+export const fetchAttendanceStatus = () => api.get('/attendance/status').then(r => r.data);
+export const markPresent = () => api.post('/attendance/mark-present').then(r => r.data);
+export const fetchAttendanceStats = () => api.get('/attendance/stats').then(r => r.data);
+export const fetchMyAttendance = () => api.get('/attendance/my-attendance').then(r => r.data);
+export const fetchTeam = () => api.get('/attendance/team').then(r => r.data);
+export const fetchWorkingHistory = (filter = 'all') =>
+  api.get(`/attendance/working-history?filter=${filter}`).then(r => r.data);
+
+// Leave
+export const fetchWeeklyPattern = () => api.get('/leave/weekly-pattern').then(r => r.data);
+export const fetchMonthlyStats = () => api.get('/leave/monthly-stats').then(r => r.data);
+export const fetchConsumedTypes = () => api.get('/leave/consumed-types').then(r => r.data);
+export const fetchMyLeaves = () => api.get('/leave/my-leaves').then(r => r.data);
+export const fetchLeaveRequests = () => api.get('/leave/requests').then(r => r.data);
+export const applyLeave = (data) => api.post('/leave/apply', data).then(r => r.data);
