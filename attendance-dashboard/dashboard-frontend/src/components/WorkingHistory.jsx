@@ -83,7 +83,6 @@ export default function WorkingHistory() {
 
   useEffect(() => {
     setLoading(true);
-    setShowAll(false);
     fetchWorkingHistory(filter.toLowerCase())
       .then((data) => setRows(data))
       .catch(() =>
