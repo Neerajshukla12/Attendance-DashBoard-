@@ -144,11 +144,37 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO attendance (user_id, date, status, arrival, departure, effective_time)
 VALUES
+  -- User 1 (Atul Nagar) - history
   (1, CURRENT_DATE - INTERVAL '0 days', 'Present', '11:12 AM', '9:53 PM', '10:41'),
   (1, CURRENT_DATE - INTERVAL '1 day',  'Present', '11:13 AM', '6:01 PM', '6:48'),
   (1, CURRENT_DATE - INTERVAL '2 days', 'Present', '11:14 AM', '2:03 PM', '2:49'),
   (1, CURRENT_DATE - INTERVAL '3 days', 'Present', '10:05 AM', '7:15 PM', '9:10'),
   (1, CURRENT_DATE - INTERVAL '4 days', 'Present', '9:58 AM',  '7:20 PM', '9:22'),
   (1, CURRENT_DATE - INTERVAL '7 days', 'Present', '11:00 AM', '6:30 PM', '7:30'),
-  (1, CURRENT_DATE - INTERVAL '8 days', 'Present', '10:30 AM', '7:00 PM', '8:30')
+  (1, CURRENT_DATE - INTERVAL '8 days', 'Present', '10:30 AM', '7:00 PM', '8:30'),
+  -- User 2 (Divyansh)
+  (2, CURRENT_DATE, 'Present', '10:05 AM', '7:00 PM', '8:55'),
+  (2, CURRENT_DATE - INTERVAL '1 day',  'Present', '10:12 AM', '6:45 PM', '8:33'),
+  (2, CURRENT_DATE - INTERVAL '2 days', 'WFH',     '9:58 AM',  '6:30 PM', '8:32'),
+  (2, CURRENT_DATE - INTERVAL '3 days', 'Present', '10:30 AM', '7:15 PM', '8:45'),
+  -- User 3 (Shashank Shukla)
+  (3, CURRENT_DATE, 'Leave',   NULL,       NULL,       NULL),
+  (3, CURRENT_DATE - INTERVAL '1 day',  'Present', '10:45 AM', '6:55 PM', '8:10'),
+  (3, CURRENT_DATE - INTERVAL '2 days', 'Present', '11:00 AM', '7:00 PM', '8:00'),
+  (3, CURRENT_DATE - INTERVAL '3 days', 'Absent',   NULL,       NULL,       NULL),
+  -- User 4 (Neha)
+  (4, CURRENT_DATE, 'Absent',  NULL,       NULL,       NULL),
+  (4, CURRENT_DATE - INTERVAL '1 day',  'Present', '10:20 AM', '6:30 PM', '8:10'),
+  (4, CURRENT_DATE - INTERVAL '2 days', 'WFH',     '9:50 AM',  '6:00 PM', '8:10'),
+  (4, CURRENT_DATE - INTERVAL '3 days', 'Present', '10:10 AM', '7:00 PM', '8:50'),
+  -- User 5 (Harsh Bhardwaj)
+  (5, CURRENT_DATE, 'WFH',     '10:15 AM', '7:30 PM', '9:15'),
+  (5, CURRENT_DATE - INTERVAL '1 day',  'Present', '10:00 AM', '7:00 PM', '9:00'),
+  (5, CURRENT_DATE - INTERVAL '2 days', 'Present', '9:55 AM',  '7:10 PM', '9:15'),
+  (5, CURRENT_DATE - INTERVAL '3 days', 'WFH',     '10:05 AM', '6:45 PM', '8:40'),
+  -- User 6 (Gaurang Binani)
+  (6, CURRENT_DATE, 'Present', '9:50 AM',  '6:45 PM', '8:55'),
+  (6, CURRENT_DATE - INTERVAL '1 day',  'Present', '10:00 AM', '7:00 PM', '9:00'),
+  (6, CURRENT_DATE - INTERVAL '2 days', 'Absent',   NULL,       NULL,       NULL),
+  (6, CURRENT_DATE - INTERVAL '3 days', 'Present', '10:20 AM', '7:15 PM', '8:55')
 ON CONFLICT DO NOTHING;
