@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchMyLeaves } from '../api.js';
+import ApplyLeaveModal from './ApplyLeaveModal.jsx';
 
 const norm = (s) => (s || '').toLowerCase();
 
@@ -35,6 +36,7 @@ function StatusDot({ status }) {
 export default function MyLeaves() {
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     fetchMyLeaves()
@@ -55,7 +57,12 @@ export default function MyLeaves() {
     <div className="card flex flex-col">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-base font-semibold text-gray-800">My Leaves</h2>
-        <a href="#" className="text-xs text-blue-500 font-medium hover:underline">Apply for Leaves &rsaquo;</a>
+        <button
+          onClick={() => setShowModal(true)}
+          className="text-xs text-blue-500 font-medium hover:underline"
+        >
+          Apply for Leaves &rsaquo;
+        </button>
       </div>
 
       {loading ? (
@@ -104,6 +111,13 @@ export default function MyLeaves() {
             })}
           </div>
         </div>
+      )}
+
+      {showModal && (
+        <ApplyLeaveModal
+          onClose={() => setShowModal(false)}
+          onSuccess={() => setShowModal(false)}
+        />
       )}
     </div>
   );
