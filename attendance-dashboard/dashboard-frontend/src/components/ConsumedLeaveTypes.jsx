@@ -62,7 +62,7 @@ export default function ConsumedLeaveTypes() {
         </div>
 
         {/* Progress bars */}
-        <div className="flex-1 space-y-2.5">
+        <div className="flex-1 space-y-2.5 overflow-y-auto scrollbar-hide max-h-40">
           {types.map((t, i) => {
             const isNA = !t.total || t.total === 0;
             const pct = isNA ? 0 : Math.min((t.used / t.total) * 100, 100);

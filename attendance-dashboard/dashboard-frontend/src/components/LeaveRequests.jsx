@@ -65,7 +65,7 @@ export default function LeaveRequests() {
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 overflow-y-auto scrollbar-hide max-h-72">
           {/* Pending Leaves */}
           {data.pending.length > 0 && (
             <div>

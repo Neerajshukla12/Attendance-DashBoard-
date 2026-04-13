@@ -61,7 +61,7 @@ export default function MyLeaves() {
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <div className="relative">
+        <div className="relative overflow-y-auto scrollbar-hide max-h-72">
           {/* Vertical timeline line */}
           <div className="absolute left-3 top-3 bottom-3 w-px bg-gray-200" />
 

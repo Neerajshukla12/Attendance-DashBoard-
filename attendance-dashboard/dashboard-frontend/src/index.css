@@ -10,6 +10,16 @@
   ::-webkit-scrollbar-thumb { @apply bg-gray-300 rounded-full; }
 }
 
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer components {
   .card { @apply bg-white rounded-2xl border border-gray-100 shadow-sm p-4; }
   .stat-card { @apply bg-white rounded-2xl border border-gray-100 shadow-sm p-5; }

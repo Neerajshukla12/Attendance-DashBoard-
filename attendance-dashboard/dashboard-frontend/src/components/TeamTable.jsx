@@ -87,7 +87,7 @@ export default function TeamTable() {
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-auto scrollbar-hide max-h-64">
           <table className="w-full text-xs">
             <thead>
               <tr className="text-gray-400 border-b border-gray-100">
