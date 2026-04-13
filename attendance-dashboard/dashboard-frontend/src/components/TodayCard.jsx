@@ -102,7 +102,7 @@ export default function TodayCard() {
         <button
           onClick={handleMarkPresent}
           disabled={marking}
-          className="mt-4 w-full py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-60 transition"
+          className="mt-4 w-full py-2.5 text-sm font-semibold bg-blue-400 text-white rounded-xl hover:bg-blue-500 disabled:opacity-60 transition"
         >
           {marking ? 'Marking…' : 'Mark Present'}
         </button>

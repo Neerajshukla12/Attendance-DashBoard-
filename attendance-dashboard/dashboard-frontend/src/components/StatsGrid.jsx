@@ -3,11 +3,13 @@ import { MdAccessTime, MdLogin, MdLogout, MdCheckCircle } from 'react-icons/md';
 import { fetchAttendanceStats } from '../api.js';
 
 const STATS_CONFIG = [
-  { key: 'avg_hours',       label: 'Avg. Working Hours', sub: 'per day',    Icon: MdAccessTime, color: 'bg-blue-100 text-blue-600' },
-  { key: 'avg_checkin',     label: 'Avg. Check-In Time', sub: 'this month', Icon: MdLogin,      color: 'bg-green-100 text-green-600' },
-  { key: 'on_time_arrival', label: 'On-Time Arrival',    sub: 'this month', Icon: MdCheckCircle,color: 'bg-purple-100 text-purple-600' },
-  { key: 'avg_checkout',    label: 'Avg. Checkout Time', sub: 'this month', Icon: MdLogout,     color: 'bg-orange-100 text-orange-600' },
+  { key: 'avg_hours',       label: 'Average hours',     Icon: MdAccessTime,  iconBg: 'bg-blue-100',   iconColor: 'text-blue-500'   },
+  { key: 'avg_checkin',     label: 'Average check-in',  Icon: MdLogin,       iconBg: 'bg-blue-100',   iconColor: 'text-blue-500'   },
+  { key: 'on_time_arrival', label: 'On-time arrival',   Icon: MdCheckCircle, iconBg: 'bg-green-100',  iconColor: 'text-green-500'  },
+  { key: 'avg_checkout',    label: 'Average check-out', Icon: MdLogout,      iconBg: 'bg-pink-100',   iconColor: 'text-pink-500'   },
 ];
+
+
 
 export default function StatsGrid() {
   const [stats, setStats] = useState(null);
@@ -20,20 +22,19 @@ export default function StatsGrid() {
 
   return (
     <div className="grid grid-cols-2 gap-3 h-full">
-      {STATS_CONFIG.map(({ key, label, sub, Icon, color }, i) => (
+      {STATS_CONFIG.map(({ key, label, Icon, iconBg, iconColor }, i) => (
         stats ? (
-          <div key={i} className="card flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${color}`}>
-              <Icon size={20} />
+          <div key={i} className="card flex flex-col gap-1">
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
+              <Icon size={18} className={iconColor} />
             </div>
-            <div>
-              <p className="text-[11px] text-gray-400 leading-tight">{label}</p>
-              <p className="text-base font-bold text-gray-800 leading-tight">{stats[key]}</p>
-              <p className="text-[10px] text-gray-400">{sub}</p>
-            </div>
+            <p className="text-xs text-gray-400 mt-1">{label}</p>
+            <p className={`text-lg font-bold leading-tight ${key === 'on_time_arrival' ? 'text-green-500' : 'text-gray-800'}`}>
+              {stats[key]}
+            </p>
           </div>
         ) : (
-          <div key={i} className="card h-20 animate-pulse bg-gray-100" />
+          <div key={i} className="card h-24 animate-pulse bg-gray-100" />
         )
       ))}
     </div>
