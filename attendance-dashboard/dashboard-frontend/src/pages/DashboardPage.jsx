@@ -10,17 +10,21 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4">
       <GreetingSection />
+
+      {/* Top row: TodayCard | StatsGrid + MyAttendance */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <TodayCard />
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-1">
           <StatsGrid />
         </div>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <MyAttendanceCard />
-        <TeamTable />
       </div>
-      <WorkingHistory />
+
+      {/* Bottom row: TeamTable | WorkingHistory */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <TeamTable />
+        <WorkingHistory />
+      </div>
     </div>
   );
 }

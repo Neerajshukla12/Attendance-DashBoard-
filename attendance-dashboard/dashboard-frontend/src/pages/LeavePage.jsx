@@ -25,13 +25,15 @@ export default function LeavePage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Top row: WeeklyChart | MonthlyChart | ConsumedTypes */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <WeeklyLeaveChart />
         <MonthlyLeaveChart />
+        <ConsumedLeaveTypes />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <ConsumedLeaveTypes />
+      {/* Bottom row: MyLeaves | LeaveRequests */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <MyLeaves />
         <LeaveRequests />
       </div>

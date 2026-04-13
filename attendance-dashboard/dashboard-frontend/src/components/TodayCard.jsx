@@ -1,12 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
+import { CircularProgressbarWithChildren, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { MdFingerprint } from 'react-icons/md';
 import { fetchAttendanceStatus, markPresent } from '../api.js';
+
+function getTimeLeft() {
+  const now = new Date();
+  const deadline = new Date();
+  deadline.setHours(10, 0, 0, 0);
+  const ms = Math.max(0, deadline - now);
+  const mins = Math.floor(ms / 60000);
+  const secs = Math.floor((ms % 60000) / 1000);
+  return { ms, label: `${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s` };
+}
 
 export default function TodayCard() {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft());
 
   useEffect(() => {
     fetchAttendanceStatus()
@@ -15,80 +27,83 @@ export default function TodayCard() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const t = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
   const handleMarkPresent = async () => {
     setMarking(true);
     try {
       const updated = await markPresent();
       setStatus(updated);
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
     setMarking(false);
   };
 
-  // effective_time is like "10:41" (hh:mm string) — convert to percentage of 9h day
   const parseHours = (t) => {
     if (!t) return 0;
-    const [h, m] = t.split(':').map(Number);
-    return h + (m || 0) / 60;
+    const parts = t.split(':').map(Number);
+    return parts[0] + (parts[1] || 0) / 60;
   };
   const hoursWorked = parseHours(status?.effective_time);
-  const safeP = Math.min(Math.round((hoursWorked / 9) * 100), 100);
+  const pct = Math.min(Math.round((hoursWorked / 9) * 100), 100);
+  const displayPct = status?.present ? pct : 33;
+  const isGood = displayPct >= 80;
+  const pathColor = status?.present ? '#2563eb' : '#ef4444';
 
-  if (loading) return <div className="card h-40 animate-pulse bg-gray-100" />;
+  if (loading) return <div className="card h-56 animate-pulse bg-gray-100 rounded-2xl" />;
 
   return (
-    <div className="card">
+    <div className="card flex flex-col gap-0">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold text-gray-700">Today</h2>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${status?.present ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
+        <h2 className="text-base font-semibold text-gray-800">Today</h2>
+        <span className={`text-xs font-semibold px-3 py-1 rounded-full ${status?.present ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
           {status?.present ? 'Present' : 'Absent'}
         </span>
       </div>
-
-      <div className="flex items-center gap-5">
-        <div className="w-20 h-20 shrink-0">
-          <CircularProgressbar
-            value={safeP}
-            text={`${safeP}%`}
-            styles={buildStyles({
-              textSize: '22px',
-              pathColor: '#2563eb',
-              textColor: '#1e40af',
-              trailColor: '#e5e7eb',
-            })}
-          />
-        </div>
+      <div className="border-t border-gray-100 pt-3 flex items-center gap-4 flex-1">
         <div className="flex-1">
-          <div className="grid grid-cols-2 gap-y-2 text-xs text-gray-500 mb-3">
-            <div>
-              <p className="text-gray-400">Check In</p>
-              <p className="font-semibold text-gray-700">{status?.check_in || '—'}</p>
-            </div>
-            <div>
-              <p className="text-gray-400">Check Out</p>
-              <p className="font-semibold text-gray-700">{status?.check_out || '—'}</p>
-            </div>
-            <div>
-              <p className="text-gray-400">Effective Time</p>
-              <p className="font-semibold text-gray-700">{status?.effective_time || '—'}</p>
-            </div>
-            <div>
-              <p className="text-gray-400">Status</p>
-              <p className="font-semibold text-gray-700">{status?.status || 'Absent'}</p>
-            </div>
-          </div>
-          {!status?.present && (
-            <button
-              onClick={handleMarkPresent}
-              disabled={marking}
-              className="w-full py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 transition"
-            >
-              {marking ? 'Marking…' : 'Mark Present'}
-            </button>
+          <MdFingerprint size={32} className="text-blue-400 mb-2" />
+          {status?.present ? (
+            <p className="text-sm text-gray-600">You are marked as present today!</p>
+          ) : (
+            <>
+              <p className="text-sm text-gray-600 leading-snug">You have not marked yourself as present today!</p>
+              <p className="text-sm text-gray-500 mt-1">
+                Time Left: <span className="text-yellow-500 font-semibold">{timeLeft.label}</span>
+              </p>
+            </>
           )}
         </div>
+        <div className="w-24 h-24 shrink-0">
+          <CircularProgressbarWithChildren
+            value={displayPct}
+            styles={buildStyles({
+              pathColor,
+              trailColor: '#e5e7eb',
+              strokeLinecap: 'round',
+            })}
+          >
+            <div className="text-center leading-tight">
+              <p className="text-base font-bold text-gray-800">{displayPct}%</p>
+              <p className="text-[9px] text-gray-500">in office</p>
+              <p className={`text-[10px] font-bold mt-0.5 ${isGood ? 'text-green-500' : 'text-yellow-500'}`}>
+                {isGood ? 'GOOD' : 'BAD'}
+              </p>
+            </div>
+          </CircularProgressbarWithChildren>
+        </div>
       </div>
+      {!status?.present && (
+        <button
+          onClick={handleMarkPresent}
+          disabled={marking}
+          className="mt-4 w-full py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-60 transition"
+        >
+          {marking ? 'Marking…' : 'Mark Present'}
+        </button>
+      )}
     </div>
   );
 }

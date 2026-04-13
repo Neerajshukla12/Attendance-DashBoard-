@@ -1,81 +1,123 @@
 import React, { useState, useEffect } from 'react';
 import { fetchLeaveRequests } from '../api.js';
 
+const AVATAR_COLORS = [
+  'bg-blue-500', 'bg-green-500', 'bg-purple-500',
+  'bg-orange-400', 'bg-pink-500', 'bg-teal-500', 'bg-red-400',
+];
+
+function getInitials(name) {
+  return (name || '').split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+const norm = (s) => (s || '').toLowerCase();
+
+const fmtDate = (d) =>
+  d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '—';
+
+function AvatarCircle({ name, idx }) {
+  return (
+    <div className={`w-8 h-8 rounded-full ${AVATAR_COLORS[idx % AVATAR_COLORS.length]} flex items-center justify-center text-[10px] font-bold text-white shrink-0`}>
+      {getInitials(name)}
+    </div>
+  );
+}
+
 export default function LeaveRequests() {
   const [data, setData] = useState({ pending: [], history: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchLeaveRequests()
-      .then(setData)
+      .then((res) => {
+        // Normalize field names from DB vs fallback
+        const normalize = (arr) =>
+          arr.map((r) => ({
+            ...r,
+            from: r.from || (r.from_date ? fmtDate(r.from_date) : '—'),
+            to:   r.to   || (r.to_date   ? fmtDate(r.to_date)   : '—'),
+            type: r.type || r.leave_type || '—',
+          }));
+        setData({ pending: normalize(res.pending || []), history: normalize(res.history || []) });
+      })
       .catch(() =>
         setData({
           pending: [
-            { id: 1, name: 'Ravi Kumar', type: 'CL', from: '15 Apr', to: '16 Apr', days: 2 },
-            { id: 2, name: 'Sneha Joshi', type: 'SL', from: '18 Apr', to: '18 Apr', days: 1 },
+            { id: 1, name: 'Divyansh',       role: 'Senior React Dev', type: 'PL', from: '10 Aug', to: '10 Aug', days: 1 },
+            { id: 2, name: 'Shashank Shukla',role: 'Asst React Dev',   type: 'CL', from: '26 Aug', to: '29 Aug', days: 3 },
           ],
           history: [
-            { id: 3, name: 'Aarav Shah', type: 'PL', from: '01 Apr', to: '03 Apr', days: 3, status: 'approved' },
-            { id: 4, name: 'Priya Nair', type: 'CL', from: '22 Mar', to: '22 Mar', days: 1, status: 'rejected' },
+            { id: 3, name: 'Nehal Garg',     role: 'UX Designer',      type: 'PL', from: '20 Jul', to: '22 Jul', days: 3, status: 'Approved' },
+            { id: 4, name: 'Supreme Commander', role: 'Senior React Dev', type: 'PL', from: '24 Aug', to: '05 Sep', days: 12, status: 'Rejected' },
           ],
         })
       )
       .finally(() => setLoading(false));
   }, []);
 
-  const statusBadge = (s) =>
-    s === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600';
-
   return (
-    <div className="card">
-      <h2 className="text-sm font-semibold text-gray-700 mb-3">Leave Requests</h2>
+    <div className="card flex flex-col">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-base font-semibold text-gray-800">Leave Requests</h2>
+        <a href="#" className="text-xs text-blue-500 font-medium hover:underline">View All &rsaquo;</a>
+      </div>
+
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <>
+        <div className="space-y-4">
+          {/* Pending Leaves */}
           {data.pending.length > 0 && (
-            <>
-              <p className="text-[10px] font-semibold text-gray-400 uppercase mb-2">Pending</p>
-              <div className="space-y-2 mb-3">
-                {data.pending.map((r) => (
-                  <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-yellow-50">
-                    <div className="w-7 h-7 rounded-full bg-yellow-200 flex items-center justify-center text-[10px] font-bold text-yellow-800">
-                      {r.name.split(' ').map((w) => w[0]).join('')}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-700">{r.name}</p>
-                      <p className="text-[10px] text-gray-400">{r.type} · {r.from} – {r.to} · {r.days}d</p>
-                    </div>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700">
-                      pending
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          {data.history.length > 0 && (
-            <>
-              <p className="text-[10px] font-semibold text-gray-400 uppercase mb-2">History</p>
+            <div>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Pending Leaves</p>
               <div className="space-y-2">
-                {data.history.map((r) => (
-                  <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-gray-50">
-                    <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-600">
-                      {r.name.split(' ').map((w) => w[0]).join('')}
-                    </div>
+                {data.pending.map((r, idx) => (
+                  <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-100">
+                    <AvatarCircle name={r.name} idx={idx} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-gray-700">{r.name}</p>
-                      <p className="text-[10px] text-gray-400">{r.type} · {r.from} – {r.to} · {r.days}d</p>
+                      <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
+                      <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
+                      <p className="text-[10px] text-gray-500 mt-0.5">
+                        {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
+                      </p>
                     </div>
-                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full capitalize ${statusBadge(r.status)}`}>
-                      {r.status}
-                    </span>
+                    <a href="#" className="text-[10px] text-blue-500 font-medium hover:underline shrink-0">View</a>
                   </div>
                 ))}
               </div>
-            </>
+            </div>
           )}
-        </>
+
+          {/* Leave History */}
+          {data.history.length > 0 && (
+            <div>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Leave History</p>
+              <div className="space-y-2">
+                {data.history.map((r, idx) => {
+                  const ls = norm(r.status);
+                  const statusColor = ls === 'approved' ? 'text-green-600 bg-green-50 border-green-100'
+                                    : ls === 'rejected' ? 'text-red-500 bg-red-50 border-red-100'
+                                    : 'text-gray-500 bg-gray-50 border-gray-100';
+                  return (
+                    <div key={r.id} className={`flex items-center gap-3 p-2.5 rounded-xl border ${statusColor}`}>
+                      <AvatarCircle name={r.name} idx={idx + data.pending.length} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
+                        <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
+                        <p className="text-[10px] text-gray-500 mt-0.5">
+                          {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
+                        </p>
+                      </div>
+                      <span className={`text-[10px] font-semibold capitalize shrink-0 ${ls === 'approved' ? 'text-green-600' : 'text-red-500'}`}>
+                        {r.status}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
