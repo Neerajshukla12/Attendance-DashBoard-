@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
-import { Doughnut } from 'react-chartjs-2';
 import { fetchMyAttendance } from '../api.js';
-
-ChartJS.register(ArcElement, Tooltip);
 
 const SEGMENTS = [
   { key: 'on_time',         label: 'on time',           color: '#16a34a' },
@@ -11,6 +7,45 @@ const SEGMENTS = [
   { key: 'late_attendance', label: 'late attendance',   color: '#ef4444' },
   { key: 'absent',          label: 'absent',            color: '#1e293b' },
 ];
+
+function AttendanceRing({ data }) {
+  const size = 96;
+  const sw = 8;
+  const r = (size - sw) / 2;
+  const circ = 2 * Math.PI * r;
+  const total = SEGMENTS.reduce((sum, s) => sum + (data[s.key] || 0), 0) || 1;
+
+  let cumulative = 0;
+  const arcs = SEGMENTS.filter((s) => data[s.key] > 0).map((s) => {
+    const pct = data[s.key] / total;
+    const arc = { color: s.color, dash: pct * circ, offset: -(cumulative * circ) };
+    cumulative += pct;
+    return arc;
+  });
+
+  return (
+    <div className="relative w-24 h-24 shrink-0">
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={sw} />
+        {arcs.map((arc, i) => (
+          <circle key={i}
+            cx={size / 2} cy={size / 2} r={r}
+            fill="none"
+            stroke={arc.color}
+            strokeWidth={sw}
+            strokeDasharray={`${arc.dash} ${circ}`}
+            strokeDashoffset={arc.offset}
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <p className="text-base font-bold text-gray-800 leading-tight">{data.total}</p>
+        <p className="text-[10px] text-gray-400 leading-tight">/{data.out_of}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function MyAttendanceCard() {
   const [data, setData] = useState(null);
@@ -24,22 +59,6 @@ export default function MyAttendanceCard() {
   }, []);
 
   if (!data) return <div className="card h-44 animate-pulse bg-gray-100" />;
-
-  const donutData = {
-    datasets: [{
-      data: SEGMENTS.map((s) => data[s.key] || 0),
-      backgroundColor: SEGMENTS.map((s) => s.color),
-      borderWidth: 0,
-      hoverOffset: 2,
-    }],
-  };
-
-  const donutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: { enabled: true } },
-    cutout: '70%',
-  };
 
   return (
     <div className="card flex flex-col gap-2">
@@ -64,14 +83,7 @@ export default function MyAttendanceCard() {
           ))}
         </div>
 
-        {/* Donut with center text */}
-        <div className="relative w-24 h-24 shrink-0">
-          <Doughnut data={donutData} options={donutOptions} />
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-base font-bold text-gray-800 leading-tight">{data.total}</p>
-            <p className="text-[10px] text-gray-400 leading-tight">/{data.out_of}</p>
-          </div>
-        </div>
+        <AttendanceRing data={data} />
       </div>
 
       {/* Better than row */}
