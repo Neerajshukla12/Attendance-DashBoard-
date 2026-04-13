@@ -83,7 +83,7 @@ export default function TeamTable() {
                   <th key={d} className="text-center pb-2 font-medium px-2">{d}</th>
                 ))}
                 <th className="text-center pb-2 font-medium px-2 text-blue-600">Today</th>
-                <th className="text-left pb-2 font-medium pl-3">Check In</th>
+                <th className="text-left pb-2 font-medium pl-3">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +113,15 @@ export default function TeamTable() {
                     <td className="py-2.5 text-center px-2">
                       <span className={`inline-block w-2.5 h-2.5 rounded-full ${DOT_COLORS[m.today_status] || 'bg-gray-300'}`} />
                     </td>
-                    <td className="py-2.5 pl-3 text-gray-500">{m.today_time || '—'}</td>
+                    <td className="py-2.5 pl-3">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize
+                        ${m.today_status === 'present' ? 'bg-green-100 text-green-700' :
+                          m.today_status === 'wfh'     ? 'bg-blue-100 text-blue-700' :
+                          m.today_status === 'leave'   ? 'bg-yellow-100 text-yellow-700' :
+                                                         'bg-red-100 text-red-600'}`}>
+                        {DOT_LABELS[m.today_status] || m.today_status}
+                      </span>
+                    </td>
                   </tr>
                 );
               })}
