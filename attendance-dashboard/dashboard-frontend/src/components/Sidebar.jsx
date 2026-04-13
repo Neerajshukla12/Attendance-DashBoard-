@@ -35,13 +35,13 @@ export default function Sidebar({ mobileOpen, onClose }) {
       <div className="flex items-center justify-between px-2 mb-2">
         <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleNav('/')}>
           <NLogo size={32} />
-          <span className="text-sm font-bold text-green-700 md:hidden">neecorp</span>
+          <span className="text-sm font-bold text-green-700 md:hidden">NeeCorp</span>
         </div>
         <button onClick={onClose} className="md:hidden p-1 text-gray-400 hover:text-gray-600">
           <FiX size={18} />
         </button>
       </div>
-      <span className="hidden md:block text-xs font-bold text-green-700 mb-4 text-center">neecorp</span>
+      <span className="hidden md:block text-xs font-bold text-green-700 mb-4 text-center">NeeCorp</span>
 
       <div className="flex flex-col gap-1 flex-1 w-full px-1">
         {items.map(({ icon: Icon, label, path }) => {

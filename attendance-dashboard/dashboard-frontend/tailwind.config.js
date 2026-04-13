@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         primary: '#2563eb',
-        'neecorp-green': '#16a34a',
+        'NeeCorp-green': '#16a34a',
       },
       fontFamily: {
         sans: ['ui-sans-serif', 'system-ui', 'sans-serif'],
