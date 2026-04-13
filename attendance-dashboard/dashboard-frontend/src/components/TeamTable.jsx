@@ -1,59 +1,89 @@
 import React, { useState, useEffect } from 'react';
 import { fetchTeam } from '../api.js';
 
-const AVATAR_COLORS = [
-  'bg-blue-500', 'bg-green-500', 'bg-purple-500',
-  'bg-orange-400', 'bg-pink-500', 'bg-teal-500', 'bg-red-400',
+// Legend config
+const LEGEND = [
+  { key: 'present', label: 'in office',      color: '#4f46e5' },
+  { key: 'wfh',     label: 'work from home', color: '#f59e0b' },
+  { key: 'leave',   label: 'on leave',       color: '#ef4444' },
+  { key: 'absent',  label: 'absent',         color: '#1f2937' },
+  { key: 'holiday', label: 'holiday',        color: '#9ca3af' },
 ];
 
-const DOT_COLORS = {
-  present: 'bg-green-500',
-  leave:   'bg-yellow-400',
-  absent:  'bg-red-400',
-  wfh:     'bg-blue-400',
+const STATUS_COLOR = {
+  present: '#4f46e5',
+  wfh:     '#f59e0b',
+  leave:   '#ef4444',
+  absent:  '#1f2937',
+  holiday: '#9ca3af',
+  weekend: '#9ca3af',
 };
 
-const DOT_LABELS = {
-  present: 'Present',
-  leave:   'On Leave',
-  absent:  'Absent',
-  wfh:     'WFH',
-};
+const AVATAR_BG = [
+  '#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316',
+];
 
 function getInitials(name) {
   return (name || '').split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
+function SortIcon() {
+  return <span className="ml-1 text-gray-400 text-[10px]">⇅</span>;
+}
+
+function StatusCell({ status, time }) {
+  const s = (status || '').toLowerCase();
+  const color = STATUS_COLOR[s] || STATUS_COLOR.absent;
+  let label;
+  if (s === 'leave')   label = 'leave';
+  else if (s === 'absent') label = '-';
+  else if (s === 'weekend' || s === 'holiday') label = 'Weekend';
+  else label = time || '-';
+
+  return (
+    <div className="flex items-center gap-1.5 whitespace-nowrap">
+      <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
+      <span className="text-xs text-gray-600">{label}</span>
+    </div>
+  );
+}
+
 function makeFallback() {
-  const statuses = [
-    ['leave', 'present', 'present', 'absent'],
-    ['present', 'present', 'wfh', 'present'],
-    ['absent', 'present', 'wfh', 'present'],
-    ['wfh', 'present', 'present', 'wfh'],
-    ['present', 'present', 'absent', 'present'],
-  ];
   const members = [
-    { id: 1, name: 'Shashank Shukla', role: 'Assistant React Dev' },
-    { id: 2, name: 'Divyansh',         role: 'Senior React Dev' },
-    { id: 3, name: 'Neha',             role: 'Asst Backend Dev' },
-    { id: 4, name: 'Harsh Bhardwaj',   role: 'Senior Backend Dev' },
+    { id: 1, name: 'Shashank Shukla', role: 'Assistant React Developer' },
+    { id: 2, name: 'Divyansh',         role: 'Senior React Developer' },
+    { id: 3, name: 'Neha',             role: 'Assistant Backend Developer' },
+    { id: 4, name: 'Harsh Bhardwaj',   role: 'Senior Backend Developer' },
     { id: 5, name: 'Gaurang Binani',   role: 'Dev-Ops' },
   ];
+  const patterns = [
+    ['leave', '', 'present', '10:44 AM', 'present', '10:44 AM', 'weekend', ''],
+    ['present', '11:56 AM', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''],
+    ['absent', '', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''],
+    ['wfh', '11:56 AM', 'wfh', '12:45 AM', 'wfh', '10:44 AM', 'weekend', ''],
+    ['present', '11:56 AM', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''],
+  ];
   return members.map((m, i) => {
-    const s = statuses[i];
+    const p = patterns[i];
     const dates = Array.from({ length: 4 }, (_, j) => {
       const d = new Date();
       d.setDate(d.getDate() - (3 - j));
       return d.toISOString().split('T')[0];
     });
-    const history = dates.map((date, j) => ({ date, status: s[j], arrival: '' }));
-    return { ...m, today_status: s[3], today_time: '', history };
+    const history = dates.map((date, j) => ({
+      date,
+      status: p[j * 2],
+      arrival: p[j * 2 + 1],
+    }));
+    return { ...m, today_status: p[6], today_time: p[7], history };
   });
 }
 
 export default function TeamTable() {
   const [team, setTeam] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [sortCol, setSortCol] = useState(null);
+  const [sortDir, setSortDir] = useState('asc');
 
   useEffect(() => {
     fetchTeam()
@@ -62,76 +92,97 @@ export default function TeamTable() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Column headers: past 3 days + today
   const now = new Date();
-  const dayLabels = [3, 2, 1].map((d) => {
+  // Past 3 days column labels: "DD/M"
+  const pastDates = [3, 2, 1].map((d) => {
     const dt = new Date(now);
     dt.setDate(dt.getDate() - d);
-    return dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+    return {
+      label: `${dt.getDate()}/${dt.getMonth() + 1}`,
+      iso: dt.toISOString().split('T')[0],
+    };
   });
+
+  const handleSort = (col) => {
+    if (sortCol === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSortCol(col); setSortDir('asc'); }
+  };
+
+  const sorted = [...team].sort((a, b) => {
+    if (!sortCol) return 0;
+    const va = sortCol === 'name' ? a.name : a.today_status;
+    const vb = sortCol === 'name' ? b.name : b.today_status;
+    return sortDir === 'asc' ? va?.localeCompare(vb) : vb?.localeCompare(va);
+  });
+
+  const thClass = 'text-left text-xs font-medium text-gray-500 pb-2 cursor-pointer select-none';
 
   return (
     <div className="card flex flex-col">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base font-semibold text-gray-800">Team Attendance</h2>
-        <div className="flex items-center gap-3">
-          {Object.entries(DOT_LABELS).map(([key, label]) => (
-            <span key={key} className="flex items-center gap-1 text-[10px] text-gray-500">
-              <span className={`w-2 h-2 rounded-full ${DOT_COLORS[key]}`} />
-              {label}
-            </span>
-          ))}
-        </div>
+      <h2 className="text-base font-semibold text-gray-800 mb-2">My Team</h2>
+
+      {/* Legend */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
+        {LEGEND.map((l) => (
+          <span key={l.key} className="flex items-center gap-1.5 text-[11px] text-gray-500">
+            <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: l.color }} />
+            {l.label}
+          </span>
+        ))}
       </div>
 
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <div className="overflow-auto scrollbar-hide max-h-64">
+        <div className="overflow-auto scrollbar-hide max-h-72">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-white z-10">
-              <tr className="text-gray-400 border-b border-gray-100">
-                <th className="text-left pb-2 font-medium">Member</th>
-                {dayLabels.map((d) => (
-                  <th key={d} className="text-center pb-2 font-medium px-2">{d}</th>
+              <tr className="border-b border-gray-100">
+                <th className={`${thClass} pl-1 pr-4`} onClick={() => handleSort('name')}>
+                  Members <SortIcon />
+                </th>
+                <th className={`${thClass} px-2`} onClick={() => handleSort('today')}>
+                  Today <SortIcon />
+                </th>
+                {pastDates.map((d) => (
+                  <th key={d.iso} className={`${thClass} px-2`}>
+                    {d.label} <SortIcon />
+                  </th>
                 ))}
-                <th className="text-center pb-2 font-medium px-2 text-blue-600">Today</th>
-                <th className="text-left pb-2 font-medium pl-3">Status</th>
               </tr>
             </thead>
             <tbody>
-              {team.map((m, idx) => {
-                const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+              {sorted.map((m, idx) => {
+                const bg = AVATAR_BG[idx % AVATAR_BG.length];
                 return (
                   <tr key={m.id} className="border-b border-gray-50 last:border-0">
-                    <td className="py-2.5 pr-3">
+                    {/* Member */}
+                    <td className="py-3 pr-4 pl-1">
                       <div className="flex items-center gap-2">
-                        <div className={`w-7 h-7 rounded-full ${avatarColor} flex items-center justify-center text-[10px] font-bold text-white shrink-0`}>
+                        <div
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+                          style={{ backgroundColor: bg }}
+                        >
                           {getInitials(m.name)}
                         </div>
                         <div>
-                          <p className="font-medium text-gray-700 leading-tight">{m.name}</p>
+                          <p className="font-semibold text-gray-800 leading-tight">{m.name}</p>
                           <p className="text-[10px] text-gray-400 leading-tight">{m.role}</p>
                         </div>
                       </div>
                     </td>
+
+                    {/* Today */}
+                    <td className="py-3 px-2">
+                      <StatusCell status={m.today_status} time={m.today_time} />
+                    </td>
+
+                    {/* Past 3 days */}
                     {(m.history || []).slice(0, 3).map((h) => (
-                      <td key={h.date} className="py-2.5 text-center px-2 text-sm">
-                        {h.status === 'present' ? '🟢' :
-                         h.status === 'wfh'     ? '🔵' :
-                         h.status === 'leave'   ? '🟡' : '🔴'}
+                      <td key={h.date} className="py-3 px-2">
+                        <StatusCell status={h.status} time={h.arrival} />
                       </td>
                     ))}
-                    <td className="py-2.5 text-center px-2 text-sm">
-                      {m.today_status === 'present' ? '🟢' :
-                       m.today_status === 'wfh'     ? '🔵' :
-                       m.today_status === 'leave'   ? '🟡' : '🔴'}
-                    </td>
-                    <td className="py-2.5 pl-3 text-base">
-                      {m.today_status === 'present' ? '🟢' :
-                       m.today_status === 'wfh'     ? '🔵' :
-                       m.today_status === 'leave'   ? '🟡' : '🔴'}
-                    </td>
                   </tr>
                 );
               })}
