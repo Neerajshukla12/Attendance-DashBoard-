@@ -1,5 +1,5 @@
--- LexCorp Dashboard - PostgreSQL Schema for attendance_db
--- Run: psql -U postgres -d attendance_db -f schema.sql
+-- LexCorp Dashboard - PostgreSQL Schema for mydb
+-- Run: psql -U postgres -d mydb -f schema.sql
 
 -- Users
 CREATE TABLE IF NOT EXISTS users (
