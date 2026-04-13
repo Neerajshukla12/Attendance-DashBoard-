@@ -1,8 +1,5 @@
--- LexCorp Dashboard - PostgreSQL Schema + Seed Data
--- Run: psql -U postgres -d lexcorp_dashboard -f schema.sql
-
--- Create database (run separately if needed)
--- CREATE DATABASE lexcorp_dashboard;
+-- LexCorp Dashboard - PostgreSQL Schema for attendance_db
+-- Run: psql -U postgres -d attendance_db -f schema.sql
 
 -- Users
 CREATE TABLE IF NOT EXISTS users (
@@ -29,7 +26,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   UNIQUE(user_id, date)
 );
 
--- Attendance stats (summary)
+-- Attendance stats summary
 CREATE TABLE IF NOT EXISTS attendance_stats (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id),
@@ -39,49 +36,37 @@ CREATE TABLE IF NOT EXISTS attendance_stats (
   avg_checkout VARCHAR(20) DEFAULT '6:45 PM'
 );
 
--- My attendance summary
-CREATE TABLE IF NOT EXISTS my_attendance_summary (
+-- Leave types (e.g. PL, CL, SL, ML)
+CREATE TABLE IF NOT EXISTS leave_types (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(10) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  total_days INTEGER DEFAULT 12
+);
+
+-- Leave balances per user per leave type
+CREATE TABLE IF NOT EXISTS leave_balances (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id),
-  on_time INTEGER DEFAULT 1031,
-  work_from_home INTEGER DEFAULT 191,
-  late_attendance INTEGER DEFAULT 212,
-  absent INTEGER DEFAULT 66,
-  total INTEGER DEFAULT 1434,
-  out_of INTEGER DEFAULT 1500,
-  better_than VARCHAR(20) DEFAULT '91.3%'
+  leave_type_id INTEGER REFERENCES leave_types(id),
+  used_days INTEGER DEFAULT 0,
+  total_days INTEGER DEFAULT 12
 );
 
--- Team members
-CREATE TABLE IF NOT EXISTS team_members (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  role VARCHAR(100),
-  avatar VARCHAR(10),
-  today_status VARCHAR(50),
-  today_time VARCHAR(20),
-  day1 VARCHAR(20),
-  day1_time VARCHAR(20),
-  day2 VARCHAR(20),
-  day2_time VARCHAR(20),
-  day3 VARCHAR(20),
-  day3_time VARCHAR(20)
-);
-
--- Working history
-CREATE TABLE IF NOT EXISTS working_history (
+-- Leave requests (both user's own leaves and team requests)
+CREATE TABLE IF NOT EXISTS leave_requests (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id),
-  date DATE NOT NULL,
-  day_number INTEGER,
-  arrival VARCHAR(20),
-  departure VARCHAR(20),
-  effective_time VARCHAR(20),
-  hours_target VARCHAR(20) DEFAULT '9 hours',
-  criteria VARCHAR(50) DEFAULT 'meeting'
+  leave_type VARCHAR(50),
+  from_date DATE,
+  to_date DATE,
+  days INTEGER DEFAULT 1,
+  reason TEXT,
+  status VARCHAR(50) DEFAULT 'Pending',
+  created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Weekly leave pattern
+-- Weekly leave pattern (for chart)
 CREATE TABLE IF NOT EXISTS weekly_leave_pattern (
   id SERIAL PRIMARY KEY,
   day VARCHAR(10),
@@ -89,45 +74,12 @@ CREATE TABLE IF NOT EXISTS weekly_leave_pattern (
   count INTEGER DEFAULT 0
 );
 
--- Monthly leave stats
+-- Monthly leave stats (for chart)
 CREATE TABLE IF NOT EXISTS monthly_leave_stats (
   id SERIAL PRIMARY KEY,
   month VARCHAR(10),
   month_order INTEGER,
   count INTEGER DEFAULT 0
-);
-
--- Consumed leave types
-CREATE TABLE IF NOT EXISTS consumed_leave_types (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id),
-  total INTEGER DEFAULT 15,
-  out_of INTEGER DEFAULT 36,
-  types JSONB
-);
-
--- Leaves (user's own leaves)
-CREATE TABLE IF NOT EXISTS leaves (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id),
-  leave_type VARCHAR(50),
-  from_date DATE,
-  to_date DATE,
-  reason TEXT,
-  status VARCHAR(50) DEFAULT 'Pending',
-  created_at TIMESTAMP DEFAULT NOW()
-);
-
--- Leave requests (team's leave requests)
-CREATE TABLE IF NOT EXISTS leave_requests (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER REFERENCES users(id),
-  from_date DATE,
-  to_date DATE,
-  days INTEGER,
-  reason TEXT,
-  status VARCHAR(50) DEFAULT 'Pending',
-  created_at TIMESTAMP DEFAULT NOW()
 );
 
 -- ============ SEED DATA ============
@@ -148,27 +100,21 @@ INSERT INTO attendance_stats (user_id, avg_hours, avg_checkin, on_time_arrival, 
 VALUES (1, '7h 17mins', '10:33 AM', '98.56%', '6:45 PM')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO my_attendance_summary (user_id, on_time, work_from_home, late_attendance, absent, total, out_of, better_than)
-VALUES (1, 1031, 191, 212, 66, 1434, 1500, '91.3%')
+INSERT INTO leave_types (code, name, total_days)
+VALUES
+  ('PL', 'Privilege Leave', 12),
+  ('CL', 'Casual Leave', 12),
+  ('SL', 'Sick Leave', 12),
+  ('ML', 'Maternity Leave', 90)
 ON CONFLICT DO NOTHING;
 
-INSERT INTO team_members (name, role, avatar, today_status, today_time, day1, day1_time, day2, day2_time, day3, day3_time)
+INSERT INTO leave_balances (user_id, leave_type_id, used_days, total_days)
 VALUES
-  ('Shashank Shukla', 'Assistant React Developer', 'SS', 'leave', '', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''),
-  ('Divyansh', 'Senior React Developer', 'D', 'present', '11:56 AM', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''),
-  ('Neha', 'Assistant Backend Developer', 'N', 'absent', '', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''),
-  ('Harsh Bhardwaj', 'Senior Backend Developer', 'HB', 'wfh', '11:56 AM', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', ''),
-  ('Gaurang Binani', 'Dev-Ops', 'GB', 'present', '11:56 AM', 'present', '12:45 AM', 'present', '10:44 AM', 'weekend', '');
-
-INSERT INTO working_history (user_id, date, day_number, arrival, departure, effective_time, hours_target, criteria)
-VALUES
-  (1, CURRENT_DATE - INTERVAL '0 days', 25, '11:12 AM', '9:53 PM', '10:41', '9 hours', 'meeting'),
-  (1, CURRENT_DATE - INTERVAL '1 day', 24, '11:13 AM', '6:01 PM', '6:48', '9 hours', 'unmet'),
-  (1, CURRENT_DATE - INTERVAL '2 days', 23, '11:14 AM', '2:03 PM', '2:49', '9 hours', 'action'),
-  (1, CURRENT_DATE - INTERVAL '3 days', 22, '10:05 AM', '7:15 PM', '9:10', '9 hours', 'meeting'),
-  (1, CURRENT_DATE - INTERVAL '4 days', 21, '9:58 AM', '7:20 PM', '9:22', '9 hours', 'meeting'),
-  (1, CURRENT_DATE - INTERVAL '7 days', 20, '11:00 AM', '6:30 PM', '7:30', '9 hours', 'unmet'),
-  (1, CURRENT_DATE - INTERVAL '8 days', 19, '10:30 AM', '7:00 PM', '8:30', '9 hours', 'meeting');
+  (1, 1, 8, 12),
+  (1, 2, 2, 12),
+  (1, 3, 5, 12),
+  (1, 4, 0, 90)
+ON CONFLICT DO NOTHING;
 
 INSERT INTO weekly_leave_pattern (day, day_order, count)
 VALUES
@@ -183,22 +129,26 @@ VALUES
   ('Sep', 9, 8), ('Oct', 10, 4), ('Nov', 11, 2), ('Dec', 12, 1)
 ON CONFLICT DO NOTHING;
 
-INSERT INTO consumed_leave_types (user_id, total, out_of, types)
-VALUES (1, 15, 36, '[{"code":"PL","name":"Privilege Leave","used":8,"total":12},{"code":"CL","name":"Casual Leave","used":2,"total":12},{"code":"SL","name":"Sick Leave","used":5,"total":12},{"code":"ML","name":"Maternity Leave","used":0,"total":0,"na":true}]')
+INSERT INTO leave_requests (user_id, leave_type, from_date, to_date, days, reason, status)
+VALUES
+  (1, 'CL', '2024-09-29', '2024-09-30', 2, 'Leaving for Dussehra', 'Pending'),
+  (1, 'PL', '2024-09-05', '2024-09-05', 1, 'Teacher''s day speaking at high school', 'Approved'),
+  (1, 'PL', '2024-09-04', '2024-09-04', 1, 'Travelling for teacher''s day', 'Rejected'),
+  (1, 'CL', '2024-08-24', '2024-08-26', 3, 'Rakshabandhan Leave', 'Approved'),
+  (1, 'PL', '2024-08-10', '2024-08-10', 1, 'Birthday!', 'Approved'),
+  (2, 'PL', '2024-08-10', '2024-08-10', 1, 'Birthday!', 'Pending'),
+  (3, 'CL', '2024-08-26', '2024-08-29', 3, 'Rakshabandhan Leave', 'Pending'),
+  (7, 'PL', '2024-07-20', '2024-07-22', 3, 'EDM', 'Approved'),
+  (8, 'PL', '2024-08-24', '2024-09-05', 12, 'Himalay''s Trip', 'Rejected')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO leaves (user_id, leave_type, from_date, to_date, reason, status)
+INSERT INTO attendance (user_id, date, status, arrival, departure, effective_time)
 VALUES
-  (1, 'CL', '2024-09-29', '2024-09-30', 'Leaving for Dussehra', 'Pending'),
-  (1, 'PL', '2024-09-05', '2024-09-05', 'Teacher''s day speaking at my old high school', 'Approved'),
-  (1, 'PL', '2024-09-04', '2024-09-04', 'Travelling for teacher''s day at high school', 'Rejected'),
-  (1, 'CL', '2024-08-24', '2024-08-26', 'Rakshabandhan Leave', 'Approved'),
-  (1, 'PL', '2024-08-10', '2024-08-10', 'Birthday!', 'Approved'),
-  (1, 'PL', '2024-07-05', '2024-07-07', 'Short trip', 'Approved');
-
-INSERT INTO leave_requests (user_id, from_date, to_date, days, reason, status)
-VALUES
-  (2, '2024-08-10', '2024-08-10', 1, 'Birthday!', 'Pending'),
-  (3, '2024-08-26', '2024-08-29', 3, 'Rakshabandhan Leave', 'Pending'),
-  (7, '2024-07-20', '2024-07-22', 3, 'EDM', 'Approved'),
-  (8, '2024-08-24', '2024-09-05', 12, 'Himalay''s Trip', 'Rejected');
+  (1, CURRENT_DATE - INTERVAL '0 days', 'Present', '11:12 AM', '9:53 PM', '10:41'),
+  (1, CURRENT_DATE - INTERVAL '1 day',  'Present', '11:13 AM', '6:01 PM', '6:48'),
+  (1, CURRENT_DATE - INTERVAL '2 days', 'Present', '11:14 AM', '2:03 PM', '2:49'),
+  (1, CURRENT_DATE - INTERVAL '3 days', 'Present', '10:05 AM', '7:15 PM', '9:10'),
+  (1, CURRENT_DATE - INTERVAL '4 days', 'Present', '9:58 AM',  '7:20 PM', '9:22'),
+  (1, CURRENT_DATE - INTERVAL '7 days', 'Present', '11:00 AM', '6:30 PM', '7:30'),
+  (1, CURRENT_DATE - INTERVAL '8 days', 'Present', '10:30 AM', '7:00 PM', '8:30')
+ON CONFLICT DO NOTHING;

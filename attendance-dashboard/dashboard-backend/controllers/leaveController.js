@@ -35,12 +35,18 @@ export const getMonthlyStats = async (req, res) => {
   }
 };
 
+// Uses leave_balances table (exists in attendance_db)
 export const getConsumedTypes = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM consumed_leave_types WHERE user_id = $1', [1]);
+    const result = await pool.query(
+      `SELECT lb.*, lt.code, lt.name
+       FROM leave_balances lb
+       LEFT JOIN leave_types lt ON lb.leave_type_id = lt.id
+       WHERE lb.user_id = $1`,
+      [1]
+    );
     if (result.rows.length === 0) {
       return res.json({
-        total: 15, outOf: 36,
         types: [
           { code: 'PL', name: 'Privilege Leave', used: 8, total: 12 },
           { code: 'CL', name: 'Casual Leave', used: 2, total: 12 },
@@ -49,17 +55,24 @@ export const getConsumedTypes = async (req, res) => {
         ],
       });
     }
-    res.json(result.rows[0]);
+    const types = result.rows.map((r) => ({
+      code: r.code || r.leave_type_code || r.leave_type,
+      name: r.name || r.leave_type_name || r.leave_type,
+      used: parseInt(r.used_days || r.used || 0),
+      total: parseInt(r.total_days || r.total || 12),
+    }));
+    res.json({ types });
   } catch (err) {
     console.error('getConsumedTypes error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// Uses leave_requests table (exists in attendance_db) for the logged-in user's own leaves
 export const getMyLeaves = async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT * FROM leaves WHERE user_id = $1 ORDER BY from_date DESC',
+      'SELECT * FROM leave_requests WHERE user_id = $1 ORDER BY from_date DESC',
       [1]
     );
     res.json(result.rows);
@@ -72,10 +85,18 @@ export const getMyLeaves = async (req, res) => {
 export const getLeaveRequests = async (req, res) => {
   try {
     const pending = await pool.query(
-      "SELECT lr.*, u.name, u.role, u.avatar FROM leave_requests lr JOIN users u ON lr.user_id = u.id WHERE lr.status = 'Pending' ORDER BY lr.from_date DESC"
+      `SELECT lr.*, u.name, u.role, u.avatar
+       FROM leave_requests lr
+       JOIN users u ON lr.user_id = u.id
+       WHERE lr.status = 'Pending' AND lr.user_id != 1
+       ORDER BY lr.from_date DESC`
     );
     const history = await pool.query(
-      "SELECT lr.*, u.name, u.role, u.avatar FROM leave_requests lr JOIN users u ON lr.user_id = u.id WHERE lr.status != 'Pending' ORDER BY lr.from_date DESC"
+      `SELECT lr.*, u.name, u.role, u.avatar
+       FROM leave_requests lr
+       JOIN users u ON lr.user_id = u.id
+       WHERE lr.status != 'Pending' AND lr.user_id != 1
+       ORDER BY lr.from_date DESC`
     );
     res.json({ pending: pending.rows, history: history.rows });
   } catch (err) {
@@ -84,15 +105,18 @@ export const getLeaveRequests = async (req, res) => {
   }
 };
 
+// Inserts into leave_requests (no separate leaves table in attendance_db)
 export const applyLeave = async (req, res) => {
   try {
     const { leaveType, fromDate, toDate, reason } = req.body;
     if (!leaveType || !fromDate || !toDate || !reason) {
       return res.status(400).json({ error: 'All fields are required' });
     }
+    const days = Math.max(1, Math.ceil((new Date(toDate) - new Date(fromDate)) / 86400000) + 1);
     const result = await pool.query(
-      'INSERT INTO leaves (user_id, leave_type, from_date, to_date, reason, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
-      [1, leaveType, fromDate, toDate, reason, 'Pending']
+      `INSERT INTO leave_requests (user_id, leave_type, from_date, to_date, days, reason, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [1, leaveType, fromDate, toDate, days, reason, 'Pending']
     );
     res.status(201).json({ message: 'Leave applied successfully', leave: result.rows[0] });
   } catch (err) {

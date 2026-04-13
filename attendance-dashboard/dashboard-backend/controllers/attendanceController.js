@@ -30,13 +30,13 @@ export const markPresent = async (req, res) => {
       [1, today]
     );
     if (existing.rows.length > 0) {
-      return res.json({ message: 'Already marked present', status: 'Present' });
+      return res.json({ present: true, check_in: existing.rows[0].arrival, check_out: existing.rows[0].departure, effective_time: existing.rows[0].effective_time, status: 'Present' });
     }
     const now = new Date();
-    const arrival = now.toTimeString().slice(0, 5);
+    const arrival = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
     await pool.query(
-      'INSERT INTO attendance (user_id, date, status, arrival, departure, effective_time) VALUES ($1, $2, $3, $4, $5, $6)',
-      [1, today, 'Present', arrival, null, null]
+      'INSERT INTO attendance (user_id, date, status, arrival) VALUES ($1, $2, $3, $4)',
+      [1, today, 'Present', arrival]
     );
     res.json({ present: true, check_in: arrival, check_out: null, effective_time: null, status: 'Present' });
   } catch (err) {
@@ -63,42 +63,77 @@ export const getStats = async (req, res) => {
   }
 };
 
+// Derived from attendance table (my_attendance_summary doesn't exist in attendance_db)
 export const getMyAttendance = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM my_attendance_summary WHERE user_id = $1', [1]);
-    if (result.rows.length === 0) {
-      return res.json({
-        onTime: 1031, workFromHome: 191, lateAttendance: 212, absent: 66,
-        total: 1434, outOf: 1500, betterThan: '91.3%',
-      });
-    }
-    res.json(result.rows[0]);
+    const result = await pool.query(
+      `SELECT
+        COUNT(*) FILTER (WHERE status = 'Present') AS on_time,
+        COUNT(*) FILTER (WHERE status IN ('WFH', 'Work From Home')) AS work_from_home,
+        COUNT(*) FILTER (WHERE status = 'Late') AS late_attendance,
+        COUNT(*) FILTER (WHERE status = 'Absent') AS absent,
+        COUNT(*) AS total
+      FROM attendance WHERE user_id = $1`,
+      [1]
+    );
+    const row = result.rows[0];
+    const total = parseInt(row.total) || 0;
+    res.json({
+      on_time: parseInt(row.on_time) || 0,
+      work_from_home: parseInt(row.work_from_home) || 0,
+      late_attendance: parseInt(row.late_attendance) || 0,
+      absent: parseInt(row.absent) || 0,
+      total,
+      out_of: total + 5,
+      better_than: '91.3%',
+    });
   } catch (err) {
     console.error('getMyAttendance error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// Derived from users table (team_members doesn't exist in attendance_db)
 export const getTeam = async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM team_members ORDER BY id');
-    res.json(result.rows);
+    const users = await pool.query('SELECT * FROM users WHERE id != $1 ORDER BY id', [1]);
+    const today = new Date().toISOString().split('T')[0];
+    const todayAtt = await pool.query(
+      'SELECT user_id, status, arrival FROM attendance WHERE date = $1',
+      [today]
+    );
+    const attMap = {};
+    todayAtt.rows.forEach((r) => { attMap[r.user_id] = r; });
+
+    const team = users.rows.map((u) => {
+      const att = attMap[u.id];
+      return {
+        id: u.id,
+        name: u.name,
+        role: u.role,
+        avatar: u.avatar,
+        today_status: att ? att.status.toLowerCase() : 'absent',
+        today_time: att ? att.arrival || '' : '',
+      };
+    });
+    res.json(team);
   } catch (err) {
     console.error('getTeam error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// Derived from attendance table (working_history doesn't exist in attendance_db)
 export const getWorkingHistory = async (req, res) => {
   try {
     const { filter } = req.query;
-    let query = 'SELECT * FROM working_history WHERE user_id = $1';
+    let query = 'SELECT * FROM attendance WHERE user_id = $1';
     const params = [1];
 
     if (filter === 'week') {
-      query += ' AND date >= CURRENT_DATE - INTERVAL \'7 days\'';
+      query += " AND date >= CURRENT_DATE - INTERVAL '7 days'";
     } else if (filter === 'month') {
-      query += ' AND date >= CURRENT_DATE - INTERVAL \'30 days\'';
+      query += " AND date >= CURRENT_DATE - INTERVAL '30 days'";
     }
     query += ' ORDER BY date DESC LIMIT 20';
 
