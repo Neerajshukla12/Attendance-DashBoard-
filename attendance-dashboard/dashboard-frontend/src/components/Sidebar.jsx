@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { MdDashboard, MdCalendarMonth, MdMessage, MdHelp } from 'react-icons/md';
 import { BsPeopleFill, BsCarFrontFill, BsBriefcaseFill } from 'react-icons/bs';
 import { FiX } from 'react-icons/fi';
+import NLogo from './NLogo.jsx';
 
 const items = [
   { icon: MdDashboard, label: 'Dashboard', path: '/' },
@@ -33,18 +34,14 @@ export default function Sidebar({ mobileOpen, onClose }) {
       {/* Header row: logo + close button (mobile) */}
       <div className="flex items-center justify-between px-2 mb-2">
         <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleNav('/')}>
-          <svg viewBox="0 0 40 40" className="w-8 h-8 shrink-0">
-            <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="#16a34a" opacity="0.15"/>
-            <polygon points="20,6 34,14 34,26 20,34 6,26 6,14" fill="none" stroke="#16a34a" strokeWidth="2"/>
-            <text x="20" y="25" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#16a34a">L</text>
-          </svg>
-          <span className="text-sm font-bold text-green-700 md:hidden">LexCorp</span>
+          <NLogo size={32} />
+          <span className="text-sm font-bold text-green-700 md:hidden">neecorp</span>
         </div>
         <button onClick={onClose} className="md:hidden p-1 text-gray-400 hover:text-gray-600">
           <FiX size={18} />
         </button>
       </div>
-      <span className="hidden md:block text-xs font-bold text-green-700 mb-4 text-center">LexCorp</span>
+      <span className="hidden md:block text-xs font-bold text-green-700 mb-4 text-center">neecorp</span>
 
       <div className="flex flex-col gap-1 flex-1 w-full px-1">
         {items.map(({ icon: Icon, label, path }) => {
