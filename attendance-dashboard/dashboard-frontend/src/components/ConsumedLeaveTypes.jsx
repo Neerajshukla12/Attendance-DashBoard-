@@ -55,7 +55,7 @@ export default function ConsumedLeaveTypes() {
         <div className="relative w-28 h-28 shrink-0">
           <Doughnut data={donutData} options={donutOptions} />
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <p className="text-sm font-bold text-gray-800 leading-tight">{totalUsed}</p>
+            <p className="text-base font-bold text-gray-800 leading-tight">{totalUsed}</p>
             <div className="w-8 h-px bg-gray-300 my-0.5" />
             <p className="text-xs text-gray-400 leading-tight">{totalAll}</p>
           </div>
@@ -72,7 +72,7 @@ export default function ConsumedLeaveTypes() {
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: COLORS[i] }} />
                     <span className="font-medium text-gray-700">{t.code}</span>
-                    <span className="text-gray-400 text-[10px]">{t.name}</span>
+                    <span className="text-gray-400 text-xs">{t.name}</span>
                   </div>
                   <span className="text-gray-400 font-medium">
                     {isNA ? 'N/A' : `${t.used}/${t.total}`}

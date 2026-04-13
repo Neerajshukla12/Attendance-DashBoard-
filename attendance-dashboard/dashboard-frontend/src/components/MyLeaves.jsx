@@ -94,14 +94,14 @@ export default function MyLeaves() {
                         <p className="text-xs font-semibold text-gray-700 leading-tight">
                           {l.leave_type} · {days} day{days > 1 ? 's' : ''}
                         </p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">
+                        <p className="text-xs text-gray-400 mt-0.5">
                           {fmtDate(l.from_date)} – {fmtDate(l.to_date)}
                         </p>
                         {l.reason && (
-                          <p className="text-[10px] text-gray-500 mt-0.5 truncate max-w-[180px]">{l.reason}</p>
+                          <p className="text-xs text-gray-500 mt-0.5 truncate max-w-[180px]">{l.reason}</p>
                         )}
                       </div>
-                      <span className={`text-[10px] font-semibold capitalize shrink-0 ${textColor}`}>
+                      <span className={`text-xs font-semibold capitalize shrink-0 ${textColor}`}>
                         {l.status}
                       </span>
                     </div>

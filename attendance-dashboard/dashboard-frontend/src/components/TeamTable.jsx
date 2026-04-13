@@ -124,7 +124,7 @@ export default function TeamTable() {
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
         {LEGEND.map((l) => (
-          <span key={l.key} className="flex items-center gap-1.5 text-[11px] text-gray-500">
+          <span key={l.key} className="flex items-center gap-1.5 text-xs text-gray-500">
             <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: l.color }} />
             {l.label}
           </span>

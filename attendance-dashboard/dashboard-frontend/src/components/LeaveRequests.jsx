@@ -69,19 +69,19 @@ export default function LeaveRequests() {
           {/* Pending Leaves — fixed label, scrollable items */}
           {data.pending.length > 0 && (
             <div>
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide pb-1.5">Pending Leaves</div>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wide pb-1.5">Pending Leaves</div>
               <div className="overflow-y-auto scrollbar-hide max-h-32 space-y-2">
                 {data.pending.map((r, idx) => (
                   <div key={r.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50 border border-orange-100">
                     <AvatarCircle name={r.name} idx={idx} />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
-                      <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
-                      <p className="text-[10px] text-gray-500 mt-0.5">
+                      <p className="text-xs text-gray-400 truncate">{r.role || r.leave_type}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
                       </p>
                     </div>
-                    <a href="#" className="text-[10px] text-blue-500 font-medium hover:underline shrink-0">View</a>
+                    <a href="#" className="text-xs text-blue-500 font-medium hover:underline shrink-0">View</a>
                   </div>
                 ))}
               </div>
@@ -91,7 +91,7 @@ export default function LeaveRequests() {
           {/* Leave History — fixed label, scrollable items */}
           {data.history.length > 0 && (
             <div>
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide pb-1.5">Leave History</div>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wide pb-1.5">Leave History</div>
               <div className="overflow-y-auto scrollbar-hide max-h-32 space-y-2">
                 {data.history.map((r, idx) => {
                   const ls = norm(r.status);
@@ -103,12 +103,12 @@ export default function LeaveRequests() {
                       <AvatarCircle name={r.name} idx={idx + data.pending.length} />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-gray-700 truncate">{r.name}</p>
-                        <p className="text-[10px] text-gray-400 truncate">{r.role || r.leave_type}</p>
-                        <p className="text-[10px] text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-400 truncate">{r.role || r.leave_type}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
                           {r.type} · {r.from} – {r.to} · <span className="font-semibold">{r.days}d</span>
                         </p>
                       </div>
-                      <span className={`text-[10px] font-semibold capitalize shrink-0 ${ls === 'approved' ? 'text-green-600' : 'text-red-500'}`}>
+                      <span className={`text-xs font-semibold capitalize shrink-0 ${ls === 'approved' ? 'text-green-600' : 'text-red-500'}`}>
                         {r.status}
                       </span>
                     </div>

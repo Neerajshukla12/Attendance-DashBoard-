@@ -134,7 +134,7 @@ export default function WorkingHistory() {
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
         {LEGEND.map((l) => (
-          <span key={l.label} className="flex items-center gap-1.5 text-[11px] text-gray-500">
+          <span key={l.label} className="flex items-center gap-1.5 text-xs text-gray-500">
             <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: l.color }} />
             {l.label}
           </span>
@@ -181,7 +181,7 @@ export default function WorkingHistory() {
                     {/* Departure */}
                     <td className="py-4 px-3">
                       {isToday && !r.departure ? (
-                        <span className="text-gray-400 italic text-[11px]">-Still in office-</span>
+                        <span className="text-gray-400 italic text-xs">-Still in office-</span>
                       ) : (
                         <span className="text-gray-600">{r.departure || '—'}</span>
                       )}

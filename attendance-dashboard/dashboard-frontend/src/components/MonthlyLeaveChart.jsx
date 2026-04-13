@@ -42,16 +42,16 @@ export default function MonthlyLeaveChart() {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { position: 'top', labels: { font: { size: 11 }, boxWidth: 10 } } },
+    plugins: { legend: { position: 'top', labels: { font: { size: 12, family: 'Inter' }, boxWidth: 10 } } },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-      y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f3f4f6' } },
+      x: { grid: { display: false }, ticks: { font: { size: 12, family: 'Inter' } } },
+      y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 12, family: 'Inter' } }, grid: { color: '#f3f4f6' } },
     },
   };
 
   return (
     <div className="card">
-      <h2 className="text-sm font-semibold text-gray-700 mb-3">Monthly Leave Stats</h2>
+      <h2 className="text-base font-semibold text-gray-800 mb-3">Monthly Leave Stats</h2>
       <div className="h-44">
         <Bar data={chartData} options={options} />
       </div>
