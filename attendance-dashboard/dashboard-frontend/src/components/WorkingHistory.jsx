@@ -76,8 +76,18 @@ function fmtDate(dateVal) {
   return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`;
 }
 
-function SortIcon() {
-  return <span className="ml-1 text-gray-400 text-[10px]">⇅</span>;
+function SortIcon({ col, sortCol, sortDir }) {
+  if (sortCol !== col) return <span className="ml-1 text-gray-300 text-[10px]">⇅</span>;
+  return <span className="ml-1 text-blue-500 text-[10px]">{sortDir === 'asc' ? '↑' : '↓'}</span>;
+}
+
+function parseTime12h(t) {
+  if (!t) return -1;
+  const [time, period] = t.split(' ');
+  let [h, m] = time.split(':').map(Number);
+  if (period === 'PM' && h !== 12) h += 12;
+  if (period === 'AM' && h === 12) h = 0;
+  return h * 60 + (m || 0);
 }
 
 export default function WorkingHistory() {
@@ -85,6 +95,13 @@ export default function WorkingHistory() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [sortCol, setSortCol] = useState(null);
+  const [sortDir, setSortDir] = useState('asc');
+
+  const handleSort = (col) => {
+    if (sortCol === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSortCol(col); setSortDir('asc'); }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -103,6 +120,21 @@ export default function WorkingHistory() {
       )
       .finally(() => setLoading(false));
   }, [filter]);
+
+  const sortedRows = [...rows].sort((a, b) => {
+    if (!sortCol) return 0;
+    let va, vb;
+    if (sortCol === 'date') {
+      va = new Date(a.date || 0).getTime(); vb = new Date(b.date || 0).getTime();
+    } else if (sortCol === 'arrival') {
+      va = parseTime12h(a.arrival); vb = parseTime12h(b.arrival);
+    } else if (sortCol === 'departure') {
+      va = parseTime12h(a.departure); vb = parseTime12h(b.departure);
+    } else if (sortCol === 'effective') {
+      va = parseHours(a.effective_time); vb = parseHours(b.effective_time);
+    } else return 0;
+    return sortDir === 'asc' ? va - vb : vb - va;
+  });
 
   const thClass = 'text-left text-xs font-medium text-gray-500 pb-2 cursor-pointer select-none whitespace-nowrap';
 
@@ -153,15 +185,15 @@ export default function WorkingHistory() {
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-white z-10">
               <tr className="border-b border-gray-100">
-                <th className={`${thClass} w-16`}>Date <SortIcon /></th>
-                <th className={`${thClass} px-3`}>Arrival <SortIcon /></th>
-                <th className={`${thClass} px-3`}>Departure <SortIcon /></th>
-                <th className={`${thClass} px-3`}>Effective Time <SortIcon /></th>
+                <th className={`${thClass} w-16`} onClick={() => handleSort('date')}>Date <SortIcon col="date" sortCol={sortCol} sortDir={sortDir} /></th>
+                <th className={`${thClass} px-3`} onClick={() => handleSort('arrival')}>Arrival <SortIcon col="arrival" sortCol={sortCol} sortDir={sortDir} /></th>
+                <th className={`${thClass} px-3`} onClick={() => handleSort('departure')}>Departure <SortIcon col="departure" sortCol={sortCol} sortDir={sortDir} /></th>
+                <th className={`${thClass} px-3`} onClick={() => handleSort('effective')}>Effective Time <SortIcon col="effective" sortCol={sortCol} sortDir={sortDir} /></th>
                 <th className="w-12" />
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => {
+              {sortedRows.map((r, i) => {
                 const dateObj = r.date ? new Date(r.date) : null;
                 const dayNum = dateObj ? dateObj.getDate() : '—';
                 const dateLabel = fmtDate(r.date);

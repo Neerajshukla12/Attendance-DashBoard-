@@ -27,8 +27,9 @@ function getInitials(name) {
   return (name || '').split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-function SortIcon() {
-  return <span className="ml-1 text-gray-400 text-[10px]">⇅</span>;
+function SortIcon({ col, sortCol, sortDir }) {
+  if (sortCol !== col) return <span className="ml-1 text-gray-300 text-[10px]">⇅</span>;
+  return <span className="ml-1 text-blue-500 text-[10px]">{sortDir === 'asc' ? '↑' : '↓'}</span>;
 }
 
 function StatusCell({ status, time }) {
@@ -110,9 +111,18 @@ export default function TeamTable() {
 
   const sorted = [...team].sort((a, b) => {
     if (!sortCol) return 0;
-    const va = sortCol === 'name' ? a.name : a.today_status;
-    const vb = sortCol === 'name' ? b.name : b.today_status;
-    return sortDir === 'asc' ? va?.localeCompare(vb) : vb?.localeCompare(va);
+    let va, vb;
+    if (sortCol === 'name') {
+      va = a.name || ''; vb = b.name || '';
+    } else if (sortCol === 'today') {
+      va = a.today_status || ''; vb = b.today_status || '';
+    } else if (sortCol.startsWith('date_')) {
+      const idx = parseInt(sortCol.split('_')[1], 10);
+      va = a.history?.[idx]?.status || ''; vb = b.history?.[idx]?.status || '';
+    } else {
+      return 0;
+    }
+    return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
   });
 
   const thClass = 'text-left text-xs font-medium text-gray-500 pb-2 cursor-pointer select-none';
@@ -139,14 +149,14 @@ export default function TeamTable() {
             <thead className="sticky top-0 bg-white z-10">
               <tr className="border-b border-gray-100">
                 <th className={`${thClass} pl-1 pr-4`} onClick={() => handleSort('name')}>
-                  Members <SortIcon />
+                  Members <SortIcon col="name" sortCol={sortCol} sortDir={sortDir} />
                 </th>
                 <th className={`${thClass} px-2`} onClick={() => handleSort('today')}>
-                  Today <SortIcon />
+                  Today <SortIcon col="today" sortCol={sortCol} sortDir={sortDir} />
                 </th>
-                {pastDates.map((d) => (
-                  <th key={d.iso} className={`${thClass} px-2`}>
-                    {d.label} <SortIcon />
+                {pastDates.map((d, i) => (
+                  <th key={d.iso} className={`${thClass} px-2`} onClick={() => handleSort(`date_${i}`)}>
+                    {d.label} <SortIcon col={`date_${i}`} sortCol={sortCol} sortDir={sortDir} />
                   </th>
                 ))}
               </tr>
