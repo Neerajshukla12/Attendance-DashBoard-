@@ -10,8 +10,7 @@ function getTimeLeft() {
   deadline.setHours(10, 0, 0, 0);
   const ms = Math.max(0, deadline - now);
   const mins = Math.floor(ms / 60000);
-  const secs = Math.floor((ms % 60000) / 1000);
-  return { ms, label: `${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s` };
+  return { ms, mins };
 }
 
 export default function TodayCard() {
@@ -19,6 +18,7 @@ export default function TodayCard() {
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
   const [timeLeft, setTimeLeft] = useState(getTimeLeft());
+  const [secs, setSecs] = useState(59);
 
   useEffect(() => {
     fetchAttendanceStatus()
@@ -28,7 +28,10 @@ export default function TodayCard() {
   }, []);
 
   useEffect(() => {
-    const t = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    const t = setInterval(() => {
+      setTimeLeft(getTimeLeft());
+      setSecs((prev) => (prev <= 0 ? 59 : prev - 1));
+    }, 1000);
     return () => clearInterval(t);
   }, []);
 
@@ -71,7 +74,7 @@ export default function TodayCard() {
             <>
               <p className="text-sm text-gray-600 leading-snug">You have not marked yourself as present today!</p>
               <p className="text-sm text-gray-500 mt-1">
-                Time Left: <span className="text-yellow-500 font-semibold">{timeLeft.label}</span>
+                Time Left: <span className="text-yellow-500 font-semibold">{String(timeLeft.mins).padStart(2,'0')}m {String(secs).padStart(2,'0')}s</span>
               </p>
             </>
           )}

@@ -79,14 +79,13 @@ export default function WorkingHistory() {
   const [filter, setFilter] = useState('Week');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showAll, setShowAll] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
     setLoading(true);
     setShowAll(false);
     fetchWorkingHistory(filter.toLowerCase())
-      .then(setRows)
+      .then((data) => setRows(data))
       .catch(() =>
         setRows([
           { date: new Date().toISOString(),                       arrival: '11:11 AM', departure: null,       effective_time: '7:49' },
@@ -100,8 +99,6 @@ export default function WorkingHistory() {
       )
       .finally(() => setLoading(false));
   }, [filter]);
-
-  const displayRows = showAll ? rows : rows.slice(0, 3);
 
   const thClass = 'text-left text-xs font-medium text-gray-500 pb-2 cursor-pointer select-none whitespace-nowrap';
 
@@ -148,7 +145,7 @@ export default function WorkingHistory() {
       {loading ? (
         <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
       ) : (
-        <div className="overflow-auto scrollbar-hide max-h-80">
+        <div className="overflow-y-auto scrollbar-hide max-h-72">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-white z-10">
               <tr className="border-b border-gray-100">
@@ -160,7 +157,7 @@ export default function WorkingHistory() {
               </tr>
             </thead>
             <tbody>
-              {displayRows.map((r, i) => {
+              {rows.map((r, i) => {
                 const dateObj = r.date ? new Date(r.date) : null;
                 const dayNum = dateObj ? dateObj.getDate() : '—';
                 const dateLabel = fmtDate(r.date);
@@ -209,14 +206,6 @@ export default function WorkingHistory() {
             </tbody>
           </table>
 
-          {rows.length > 3 && (
-            <button
-              onClick={() => setShowAll((v) => !v)}
-              className="mt-2 text-xs text-blue-500 font-medium hover:underline w-full text-center pb-1"
-            >
-              {showAll ? 'Show Less' : `Show All (${rows.length})`}
-            </button>
-          )}
         </div>
       )}
     </div>
