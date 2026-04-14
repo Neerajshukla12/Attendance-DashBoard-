@@ -37,22 +37,17 @@ export default function TodayCard() {
     return () => clearInterval(t);
   }, []);
 
-  const handleMarkPresent = async () => {
-    setMarking(true);
-    try {
-      const updated = await markPresent();
-      setStatus(updated);
-    } catch { /* ignore */ }
-    setMarking(false);
-  };
-
-  const handleCheckOut = async () => {
-    setCheckingOut(true);
-    try {
-      const updated = await checkOut();
-      setStatus(updated);
-    } catch { /* ignore */ }
-    setCheckingOut(false);
+  const handleToggle = async () => {
+    const inOffice = status?.present && !status?.check_out;
+    if (inOffice) {
+      setCheckingOut(true);
+      try { const updated = await checkOut(); setStatus(updated); } catch { /* ignore */ }
+      setCheckingOut(false);
+    } else {
+      setMarking(true);
+      try { const updated = await markPresent(); setStatus(updated); } catch { /* ignore */ }
+      setMarking(false);
+    }
   };
 
   // Parse "HH:MM:SS" effective_time string
@@ -146,42 +141,27 @@ export default function TodayCard() {
           </CircularProgressbarWithChildren>
         </div>
       </div>
-      <div className="mt-auto pt-4 flex gap-2">
-        {/* Mark Present — disabled only while currently in office (present + not checked out) */}
+      <div className="mt-auto pt-4">
         {(() => {
           const inOffice = status?.present && !status?.check_out;
+          const busy = marking || checkingOut;
+          const label = busy
+            ? (checkingOut ? 'Checking out…' : 'Checking in…')
+            : inOffice ? 'Check-out' : 'Check-in';
           return (
             <button
-              onClick={!inOffice ? handleMarkPresent : undefined}
-              disabled={marking || inOffice}
-              className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition
+              onClick={handleToggle}
+              disabled={busy}
+              className={`w-full py-2.5 text-sm font-semibold rounded-xl transition disabled:opacity-60
                 ${inOffice
-                  ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
-                  : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
+                  ? 'bg-red-500 text-white hover:bg-red-600'
+                  : 'bg-blue-500 text-white hover:bg-blue-600'
                 }`}
             >
-              {marking ? 'Marking…' : status?.check_out ? 'Re-enter' : 'Mark Present'}
+              {label}
             </button>
           );
         })()}
-
-        {/* Check Out — only visible when present and not yet checked out */}
-        {status?.present && !status?.check_out && (
-          <button
-            onClick={handleCheckOut}
-            disabled={checkingOut}
-            className="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-green-500 text-white hover:bg-green-600 disabled:opacity-60 transition"
-          >
-            {checkingOut ? 'Checking out…' : 'Check Out'}
-          </button>
-        )}
-
-        {/* Checked-out confirmation */}
-        {status?.present && status?.check_out && (
-          <div className="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-gray-100 text-gray-500 text-center cursor-default">
-            Out: {status.check_out}
-          </div>
-        )}
       </div>
     </div>
   );
