@@ -88,6 +88,10 @@ export default function TodayCard() {
   const pct = Math.min(Math.round((hoursWorked / 9) * 100), 100);
   const displayPct = status?.present ? pct : 33;
   const isGood = displayPct >= 80;
+  const totalMins = Math.floor(hoursWorked * 60);
+  const timeInOffice = totalMins >= 60
+    ? `${Math.floor(totalMins / 60)}h ${totalMins % 60}m`
+    : `${totalMins}m`;
   const pathColor = status?.present ? '#16a34a' : '#ef4444';
 
   if (loading) return <div className="card h-56 animate-pulse bg-gray-100 rounded-2xl" />;
@@ -129,13 +133,13 @@ export default function TodayCard() {
             })}
           >
             <div className="text-center leading-tight">
-              <p className="text-base font-bold text-gray-800">{displayPct}%</p>
+              <p className="text-sm font-bold text-gray-800">{status?.present ? timeInOffice : '0m'}</p>
               <p className="text-[10px] text-gray-500">in office</p>
               {status?.check_out
                 ? <p className={`text-xs font-bold mt-0.5 ${isGood ? 'text-green-500' : 'text-yellow-500'}`}>{isGood ? 'GOOD' : 'LOW'}</p>
                 : status?.present
                   ? <p className="text-xs font-bold mt-0.5 text-blue-400">LIVE</p>
-                  : <p className="text-xs font-bold mt-0.5 text-yellow-500">BAD</p>
+                  : null
               }
             </div>
           </CircularProgressbarWithChildren>
