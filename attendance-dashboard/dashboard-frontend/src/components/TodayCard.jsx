@@ -58,7 +58,7 @@ export default function TodayCard() {
   if (loading) return <div className="card h-56 animate-pulse bg-gray-100 rounded-2xl" />;
 
   return (
-    <div className="card flex flex-col gap-0">
+    <div className="card flex flex-col gap-0 w-full">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-base font-semibold text-gray-800">Today</h2>
         <span className={`text-xs font-semibold px-3 py-1 rounded-full ${status?.present ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>

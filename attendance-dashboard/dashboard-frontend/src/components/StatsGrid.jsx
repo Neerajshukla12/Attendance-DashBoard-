@@ -21,7 +21,7 @@ export default function StatsGrid() {
   }, []);
 
   return (
-    <div className="grid grid-cols-2 gap-3 h-full">
+    <div className="grid grid-cols-2 gap-3 w-full">
       {STATS_CONFIG.map(({ key, label, Icon, iconBg, iconColor }, i) => (
         stats ? (
           <div key={i} className="card flex flex-col gap-1">
