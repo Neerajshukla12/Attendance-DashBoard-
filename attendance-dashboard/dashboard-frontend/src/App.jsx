@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import LeavePage from './pages/LeavePage.jsx';
 import AttendancePage from './pages/AttendancePage.jsx';
 import PerformancePage from './pages/PerformancePage.jsx';
+import OrgPage from './pages/OrgPage.jsx';
 
 function Placeholder({ title }) {
   return (
@@ -25,7 +26,7 @@ export default function App() {
             <Route path="leave" element={<LeavePage />} />
             <Route path="attendance" element={<AttendancePage />} />
             <Route path="performance" element={<PerformancePage />} />
-            <Route path="org" element={<Placeholder title="Organisation" />} />
+            <Route path="org" element={<OrgPage />} />
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
             <Route path="parking" element={<Placeholder title="Parkings" />} />
             <Route path="recruit" element={<Placeholder title="Recruit" />} />

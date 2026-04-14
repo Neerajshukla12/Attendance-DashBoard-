@@ -26,6 +26,13 @@ export const fetchPerformanceScore   = () => api.get('/performance/score').then(
 export const fetchPerformanceGoals   = () => api.get('/performance/goals').then(r => r.data);
 export const fetchPerformanceReviews = () => api.get('/performance/reviews').then(r => r.data);
 
+// Org
+export const fetchOrgEmployees = (params = {}) => {
+  const q = new URLSearchParams(params).toString();
+  return api.get(`/org/employees${q ? '?' + q : ''}`).then(r => r.data);
+};
+export const fetchOrgDepartments = () => api.get('/org/departments').then(r => r.data);
+
 // Leave
 export const fetchWeeklyPattern = () => api.get('/leave/weekly-pattern').then(r => r.data);
 export const fetchMonthlyStats = () => api.get('/leave/monthly-stats').then(r => r.data);

@@ -5,6 +5,7 @@ import userRoutes from './routes/userRoutes.js';
 import attendanceRoutes from './routes/attendanceRoutes.js';
 import leaveRoutes from './routes/leaveRoutes.js';
 import performanceRoutes from './routes/performanceRoutes.js';
+import orgRoutes from './routes/orgRoutes.js';
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.use('/api/user', userRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/leave', leaveRoutes);
 app.use('/api/performance', performanceRoutes);
+app.use('/api/org', orgRoutes);
 
 // Health check
 app.get('/', (_req, res) => res.json({ status: 'ok', message: 'LexCorp Dashboard API running' }));
