@@ -62,9 +62,12 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (!activeContact) return;
+    // AbortController guards against stale responses when switching contacts rapidly
+    const controller = new AbortController();
     fetchThread(activeContact.id)
-      .then(setThread)
-      .catch(() => setThread([]));
+      .then(data => { if (!controller.signal.aborted) setThread(data); })
+      .catch(() => { if (!controller.signal.aborted) setThread([]); });
+    return () => controller.abort();
   }, [activeContact]);
 
   useEffect(() => {
@@ -78,12 +81,14 @@ export default function MessagesPage() {
       const msg = await sendMessage(activeContact.id, input.trim());
       setThread(prev => [...prev, msg]);
       setInput('');
-      // Update contact's last message
       setContacts(prev => prev.map(c =>
         c.id === activeContact.id ? { ...c, lastMessage: msg.text, lastTs: msg.ts } : c
       ));
-    } catch {}
-    setSending(false);
+    } catch {
+      // send failed silently; could show a toast here
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleKeyDown = (e) => {

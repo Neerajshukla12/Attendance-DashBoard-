@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MdSearch, MdEmail, MdPeople } from 'react-icons/md';
 import { fetchOrgEmployees, fetchOrgDepartments } from '../api.js';
+
+const EMPLOYEE_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
 
 const DEPT_COLORS = {
   Engineering: { bg: 'bg-blue-100',   text: 'text-blue-700',   avatar: 'bg-blue-500'   },
@@ -56,30 +58,32 @@ export default function OrgPage() {
   const [search,      setSearch]      = useState('');
   const [loading,     setLoading]     = useState(true);
 
-  // Load departments once
+  // Load departments once (parallel with initial employee fetch)
   useEffect(() => {
     fetchOrgDepartments().then(setDepartments).catch(() => {});
   }, []);
 
-  // Reload employees on filter/search change
+  // Reload employees on filter change; debounce search to avoid per-keystroke requests
   useEffect(() => {
-    setLoading(true);
-    const params = {};
-    if (activeDept !== 'All') params.department = activeDept;
-    if (search.trim()) params.search = search.trim();
-    fetchOrgEmployees(params)
-      .then(setEmployees)
-      .catch(() => setEmployees([]))
-      .finally(() => setLoading(false));
+    const timeoutId = setTimeout(() => {
+      setLoading(true);
+      const params = {};
+      if (activeDept !== 'All') params.department = activeDept;
+      if (search.trim()) params.search = search.trim();
+      fetchOrgEmployees(params)
+        .then(setEmployees)
+        .catch(() => setEmployees([]))
+        .finally(() => setLoading(false));
+    }, search ? 300 : 0); // instant on dept change, debounced on search
+    return () => clearTimeout(timeoutId);
   }, [activeDept, search]);
 
-  // Group employees by department for display
-  const grouped = employees.reduce((acc, emp) => {
-    const d = emp.department;
-    if (!acc[d]) acc[d] = [];
-    acc[d].push(emp);
+  // Group employees by department (only when activeDept === 'All')
+  const grouped = useMemo(() => employees.reduce((acc, emp) => {
+    if (!acc[emp.department]) acc[emp.department] = [];
+    acc[emp.department].push(emp);
     return acc;
-  }, {});
+  }, {}), [employees]);
 
   return (
     <div className="space-y-4">
@@ -121,7 +125,7 @@ export default function OrgPage() {
 
       {/* Content */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className={EMPLOYEE_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="card h-28 animate-pulse bg-gray-100" />
           ))}
@@ -133,7 +137,7 @@ export default function OrgPage() {
         </div>
       ) : activeDept !== 'All' ? (
         /* Flat grid when filtered by dept */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className={EMPLOYEE_GRID}>
           {employees.map(emp => <EmployeeCard key={emp.id} emp={emp} />)}
         </div>
       ) : (
@@ -148,7 +152,7 @@ export default function OrgPage() {
                   <span className="text-xs text-gray-400">{emps.length} member{emps.length !== 1 ? 's' : ''}</span>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className={EMPLOYEE_GRID}>
                   {emps.map(emp => <EmployeeCard key={emp.id} emp={emp} />)}
                 </div>
               </div>

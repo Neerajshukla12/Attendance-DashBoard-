@@ -1,6 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MdChevronLeft, MdChevronRight, MdEvent, MdCake, MdBeachAccess, MdFlag, MdClose } from 'react-icons/md';
 import { fetchCalendarEvents } from '../api.js';
+
+// Stable reference — today doesn't change within a session
+const _today = new Date();
+const todayStr = `${_today.getFullYear()}-${String(_today.getMonth()+1).padStart(2,'0')}-${String(_today.getDate()).padStart(2,'0')}`;
+
+function formatDateStr(year, month, day) {
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
 
 const TYPE_CONFIG = {
   Holiday:  { bg: 'bg-green-100',  text: 'text-green-700',  dot: 'bg-green-500',  Icon: MdBeachAccess },
@@ -13,11 +21,10 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function CalendarPage() {
-  const today = new Date();
-  const [month, setMonth] = useState(today.getMonth() + 1);
-  const [year,  setYear]  = useState(today.getFullYear());
+  const [month, setMonth] = useState(_today.getMonth() + 1);
+  const [year,  setYear]  = useState(_today.getFullYear());
   const [events,   setEvents]   = useState([]);
-  const [selected, setSelected] = useState(null); // { date, events }
+  const [selected, setSelected] = useState(null);
   const [loading,  setLoading]  = useState(true);
 
   useEffect(() => {
@@ -37,29 +44,33 @@ export default function CalendarPage() {
     else setMonth(m => m + 1);
   };
 
-  // Build calendar grid
-  const firstDay  = new Date(year, month - 1, 1).getDay();
+  const firstDay   = new Date(year, month - 1, 1).getDay();
   const daysInMonth = new Date(year, month, 0).getDate();
 
-  // Map date string → events[]
-  const eventMap = events.reduce((acc, ev) => {
-    const key = ev.date; // 'YYYY-MM-DD'
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(ev);
+  // Map date string → events[] — only recomputed when events change
+  const eventMap = useMemo(() => events.reduce((acc, ev) => {
+    if (!acc[ev.date]) acc[ev.date] = [];
+    acc[ev.date].push(ev);
     return acc;
-  }, {});
+  }, {}), [events]);
 
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  // Calendar cells — only recomputed when month/year change
+  const cells = useMemo(() => {
+    const arr = [];
+    for (let i = 0; i < firstDay; i++) arr.push(null);
+    for (let d = 1; d <= daysInMonth; d++) arr.push(d);
+    return arr;
+  }, [firstDay, daysInMonth]);
 
-  const cells = [];
-  for (let i = 0; i < firstDay; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  // Sorted events for sidebar — immutable sort (never mutate state)
+  const sortedEvents = useMemo(() =>
+    [...events].sort((a, b) => a.date.localeCompare(b.date)),
+  [events]);
 
   const handleDayClick = (day) => {
     if (!day) return;
-    const key = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    const dayEvents = eventMap[key] || [];
-    setSelected({ date: key, day, events: dayEvents });
+    const key = formatDateStr(year, month, day);
+    setSelected({ date: key, day, events: eventMap[key] || [] });
   };
 
   return (
@@ -104,7 +115,7 @@ export default function CalendarPage() {
           <div className="grid grid-cols-7 gap-1">
             {cells.map((day, idx) => {
               if (!day) return <div key={`empty-${idx}`} />;
-              const key = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+              const key = formatDateStr(year, month, day);
               const dayEvs = eventMap[key] || [];
               const isToday = key === todayStr;
               const isSelected = selected?.date === key;
@@ -188,9 +199,7 @@ export default function CalendarPage() {
               <p className="text-xs text-gray-400 text-center py-6">No events this month</p>
             ) : (
               <div className="space-y-2">
-                {events
-                  .sort((a, b) => a.date.localeCompare(b.date))
-                  .map(ev => {
+                {sortedEvents.map(ev => {
                     const c = TYPE_CONFIG[ev.type] || TYPE_CONFIG.Meeting;
                     const d = new Date(ev.date);
                     return (

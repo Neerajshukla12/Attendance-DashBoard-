@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MdDirectionsCar, MdCheckCircle, MdCancel } from 'react-icons/md';
 import { fetchParkingSlots, reserveParkingSlot, releaseParkingSlot } from '../api.js';
 
@@ -48,10 +48,14 @@ export default function ParkingPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
-  };
+  // Auto-clear toast after 3s; cleanup on unmount avoids state update on dead component
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const showToast = (msg, type = 'success') => setToast({ msg, type });
 
   const handleSlotClick = async (slot) => {
     if (busy) return;
@@ -73,16 +77,20 @@ export default function ParkingPage() {
     }
   };
 
-  const total    = slots.length;
-  const occupied = slots.filter(s => s.occupied).length;
-  const free     = total - occupied;
-  const mySlot   = slots.find(s => s.mine);
-
-  // Group slots by row
-  const byRow = ROWS.reduce((acc, r) => {
-    acc[r] = COLS.map(c => slots.find(s => s.id === `${r}-${c}`)).filter(Boolean);
-    return acc;
-  }, {});
+  // Single-pass derivation — recomputed only when slots changes
+  const { total, occupied, free, mySlot, byRow } = useMemo(() => {
+    let occupiedCount = 0;
+    let mySlot = null;
+    for (const s of slots) {
+      if (s.occupied) occupiedCount++;
+      if (s.mine) mySlot = s;
+    }
+    const byRow = ROWS.reduce((acc, r) => {
+      acc[r] = COLS.map(c => slots.find(s => s.id === `${r}-${c}`)).filter(Boolean);
+      return acc;
+    }, {});
+    return { total: slots.length, occupied: occupiedCount, free: slots.length - occupiedCount, mySlot, byRow };
+  }, [slots]);
 
   return (
     <div className="space-y-4">

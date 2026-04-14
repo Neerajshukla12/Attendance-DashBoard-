@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MdWork, MdLocationOn, MdPeople, MdArrowForward } from 'react-icons/md';
 import { fetchRecruitJobs, fetchRecruitPipeline } from '../api.js';
 
@@ -43,9 +43,12 @@ export default function RecruitPage() {
   const [pipeLoading, setPipeLoading] = useState(false);
 
   useEffect(() => {
+    // Reset selection immediately so stale data is never shown on filter change
+    setSelectedJob(null);
+    setPipeline([]);
     setLoading(true);
     fetchRecruitJobs(statusFilter)
-      .then(data => { setJobs(data); setSelectedJob(null); setPipeline([]); })
+      .then(setJobs)
       .catch(() => setJobs([]))
       .finally(() => setLoading(false));
   }, [statusFilter]);
@@ -53,16 +56,24 @@ export default function RecruitPage() {
   const handleSelectJob = (job) => {
     setSelectedJob(job);
     setPipeLoading(true);
-    fetchRecruitPipeline(job.id)
-      .then(setPipeline)
+    const jobId = job.id; // capture to guard against race condition
+    fetchRecruitPipeline(jobId)
+      .then(data => {
+        // Discard result if user already clicked a different job
+        setSelectedJob(current => {
+          if (current?.id === jobId) setPipeline(data);
+          return current;
+        });
+      })
       .catch(() => setPipeline([]))
       .finally(() => setPipeLoading(false));
   };
 
-  const byStage = STAGES.reduce((acc, s) => {
+  // Only recompute grouping when pipeline changes
+  const byStage = useMemo(() => STAGES.reduce((acc, s) => {
     acc[s] = pipeline.filter(p => p.stage === s);
     return acc;
-  }, {});
+  }, {}), [pipeline]);
 
   return (
     <div className="space-y-4">
@@ -150,21 +161,21 @@ export default function RecruitPage() {
               ) : (
                 <div className="flex gap-2 overflow-x-auto pb-2">
                   {STAGES.map(stage => {
-                    const c = STAGE_CONFIG[stage];
+                    const sc = STAGE_CONFIG[stage];
                     const candidates = byStage[stage] || [];
                     return (
-                      <div key={stage} className={`shrink-0 min-w-[130px] flex-1 rounded-xl border ${c.border}`}>
-                        <div className={`${c.header} px-2 py-1.5 rounded-t-xl border-b ${c.border}`}>
-                          <p className={`text-[10px] font-bold ${c.text} uppercase tracking-wide`}>{stage}</p>
-                          <p className={`text-xs font-semibold ${c.text}`}>{candidates.length}</p>
+                      <div key={stage} className={`shrink-0 min-w-[130px] flex-1 rounded-xl border ${sc.border}`}>
+                        <div className={`${sc.header} px-2 py-1.5 rounded-t-xl border-b ${sc.border}`}>
+                          <p className={`text-[10px] font-bold ${sc.text} uppercase tracking-wide`}>{stage}</p>
+                          <p className={`text-xs font-semibold ${sc.text}`}>{candidates.length}</p>
                         </div>
                         <div className="p-2 space-y-2 min-h-[80px]">
-                          {candidates.map(c2 => (
-                            <div key={c2.id} className={`flex items-center gap-2 p-1.5 rounded-lg ${c.bg}`}>
-                              <AvatarBadge initials={c2.avatar} dept={selectedJob.department} />
+                          {candidates.map(candidate => (
+                            <div key={candidate.id} className={`flex items-center gap-2 p-1.5 rounded-lg ${sc.bg}`}>
+                              <AvatarBadge initials={candidate.avatar} dept={selectedJob.department} />
                               <div className="min-w-0">
-                                <p className="text-xs font-semibold text-gray-700 truncate">{c2.name}</p>
-                                <p className="text-[9px] text-gray-400">{c2.appliedDate}</p>
+                                <p className="text-xs font-semibold text-gray-700 truncate">{candidate.name}</p>
+                                <p className="text-[9px] text-gray-400">{candidate.appliedDate}</p>
                               </div>
                             </div>
                           ))}
