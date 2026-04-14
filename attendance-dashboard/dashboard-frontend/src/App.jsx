@@ -4,6 +4,8 @@ import { UserProvider } from './context/UserContext.jsx';
 import Layout from './components/Layout.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LeavePage from './pages/LeavePage.jsx';
+import AttendancePage from './pages/AttendancePage.jsx';
+import PerformancePage from './pages/PerformancePage.jsx';
 
 function Placeholder({ title }) {
   return (
@@ -21,8 +23,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<DashboardPage />} />
             <Route path="leave" element={<LeavePage />} />
-            <Route path="attendance" element={<Placeholder title="Attendance" />} />
-            <Route path="performance" element={<Placeholder title="Performance" />} />
+            <Route path="attendance" element={<AttendancePage />} />
+            <Route path="performance" element={<PerformancePage />} />
             <Route path="org" element={<Placeholder title="Organisation" />} />
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
             <Route path="parking" element={<Placeholder title="Parkings" />} />
