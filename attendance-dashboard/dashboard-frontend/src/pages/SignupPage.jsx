@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { authRegister } from '../api.js';
@@ -21,10 +22,14 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const { token, user } = await authRegister(form.name, form.email, form.password, form.role);
-      login(token, user);
+      flushSync(() => { login(token, user); });
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+      if (!err.response) {
+        setError('Cannot connect to server. Make sure the backend is running.');
+      } else {
+        setError(err.response.data?.error || 'Registration failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
