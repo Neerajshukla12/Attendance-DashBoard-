@@ -133,7 +133,7 @@ export default function TodayCard() {
             })}
           >
             <div className="text-center leading-tight">
-              <p className="text-sm font-bold text-gray-800">{status?.present ? timeInOffice : '0m'}</p>
+              <p className="text-base font-bold text-gray-800">{displayPct}%</p>
               <p className="text-[10px] text-gray-500">in office</p>
               {status?.check_out
                 ? <p className={`text-xs font-bold mt-0.5 ${isGood ? 'text-green-500' : 'text-yellow-500'}`}>{isGood ? 'GOOD' : 'LOW'}</p>
