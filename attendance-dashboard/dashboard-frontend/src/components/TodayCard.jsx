@@ -98,7 +98,7 @@ export default function TodayCard() {
   if (loading) return <div className="card h-56 animate-pulse bg-gray-100 rounded-2xl" />;
 
   return (
-    <div className="card flex flex-col gap-0 w-full h-full">
+    <div className="card flex flex-col w-full h-full">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-base font-semibold text-gray-800">Today</h2>
         <span className={`text-xs font-semibold px-3 py-1 rounded-full ${status?.present ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
@@ -143,19 +143,24 @@ export default function TodayCard() {
           </CircularProgressbarWithChildren>
         </div>
       </div>
-      <div className="mt-4 flex gap-2">
-        {/* Mark Present */}
-        <button
-          onClick={!status?.present ? handleMarkPresent : undefined}
-          disabled={marking || status?.present}
-          className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition
-            ${status?.present
-              ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
-              : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
-            }`}
-        >
-          {marking ? 'Marking…' : 'Mark Present'}
-        </button>
+      <div className="mt-auto pt-4 flex gap-2">
+        {/* Mark Present — disabled only while currently in office (present + not checked out) */}
+        {(() => {
+          const inOffice = status?.present && !status?.check_out;
+          return (
+            <button
+              onClick={!inOffice ? handleMarkPresent : undefined}
+              disabled={marking || inOffice}
+              className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition
+                ${inOffice
+                  ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
+                  : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
+                }`}
+            >
+              {marking ? 'Marking…' : status?.check_out ? 'Re-enter' : 'Mark Present'}
+            </button>
+          );
+        })()}
 
         {/* Check Out — only visible when present and not yet checked out */}
         {status?.present && !status?.check_out && (

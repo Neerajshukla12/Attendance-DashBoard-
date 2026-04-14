@@ -29,11 +29,23 @@ export const markPresent = async (req, res) => {
       'SELECT * FROM attendance WHERE user_id = $1 AND date = $2',
       [1, today]
     );
-    if (existing.rows.length > 0) {
-      return res.json({ present: true, check_in: existing.rows[0].arrival, check_out: existing.rows[0].departure, effective_time: existing.rows[0].effective_time, status: 'Present' });
-    }
     const now = new Date();
     const arrival = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    if (existing.rows.length > 0) {
+      const row = existing.rows[0];
+      if (!row.departure) {
+        // Already in office — return current state unchanged
+        return res.json({ present: true, check_in: row.arrival, check_out: null, effective_time: null, status: 'Present' });
+      }
+      // Was checked out — re-entry: reset arrival, clear departure & effective_time
+      await pool.query(
+        'UPDATE attendance SET arrival = $1, departure = NULL, effective_time = NULL, status = $2 WHERE user_id = $3 AND date = $4',
+        [arrival, 'Present', 1, today]
+      );
+      return res.json({ present: true, check_in: arrival, check_out: null, effective_time: null, status: 'Present' });
+    }
+
     await pool.query(
       'INSERT INTO attendance (user_id, date, status, arrival) VALUES ($1, $2, $3, $4)',
       [1, today, 'Present', arrival]
