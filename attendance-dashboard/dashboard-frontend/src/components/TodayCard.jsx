@@ -136,9 +136,12 @@ export default function TodayCard() {
             <div className="text-center leading-tight">
               <p className="text-base font-bold text-gray-800">{displayPct}%</p>
               <p className="text-[10px] text-gray-500">in office</p>
-              <p className={`text-xs font-bold mt-0.5 ${isGood ? 'text-green-500' : 'text-yellow-500'}`}>
-                {isGood ? 'GOOD' : 'BAD'}
-              </p>
+              {status?.check_out
+                ? <p className={`text-xs font-bold mt-0.5 ${isGood ? 'text-green-500' : 'text-yellow-500'}`}>{isGood ? 'GOOD' : 'LOW'}</p>
+                : status?.present
+                  ? <p className="text-xs font-bold mt-0.5 text-blue-400">LIVE</p>
+                  : <p className="text-xs font-bold mt-0.5 text-yellow-500">BAD</p>
+              }
             </div>
           </CircularProgressbarWithChildren>
         </div>
