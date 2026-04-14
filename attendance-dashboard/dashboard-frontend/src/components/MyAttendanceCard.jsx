@@ -61,9 +61,9 @@ export default function MyAttendanceCard() {
   if (!data) return <div className="card h-44 animate-pulse bg-gray-100" />;
 
   return (
-    <div className="card flex flex-col gap-2 w-full h-full">
+    <div className="card flex flex-col gap-1.5 w-full h-full">
       {/* Header */}
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-gray-800">My Attendance</h2>
         <a href="#" className="text-xs text-blue-500 font-medium hover:underline">View Stats</a>
       </div>
@@ -87,7 +87,7 @@ export default function MyAttendanceCard() {
       </div>
 
       {/* Better than row */}
-      <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100">
+      <div className="flex items-center gap-1.5 pt-1">
         <svg className="w-4 h-4 text-green-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
         </svg>
