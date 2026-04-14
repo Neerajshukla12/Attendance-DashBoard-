@@ -103,7 +103,7 @@ export default function LoginPage() {
 
           {/* Demo hint */}
           <p className="mt-4 text-center text-xs text-gray-400">
-            Demo: <span className="font-medium text-gray-500">atul@neecorp.io</span> / <span className="font-medium text-gray-500">password123</span>
+            Demo: <span className="font-medium text-gray-500">neeraj@neecorp.io</span> / <span className="font-medium text-gray-500">password123</span>
           </p>
         </div>
 

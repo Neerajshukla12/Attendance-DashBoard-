@@ -7,8 +7,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'oodles_dashboard_secret';
 const users = [
   {
     id: 1,
-    name: 'Atul Nagar',
-    email: 'atul@neecorp.io',
+    name: 'Neeraj',
+    email: 'neeraj@neecorp.io',
     password: bcrypt.hashSync('password123', 10),
     role: 'Senior React Developer',
     avatar: 'AN',

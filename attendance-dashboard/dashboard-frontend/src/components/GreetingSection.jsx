@@ -49,7 +49,7 @@ export default function GreetingSection({ hideTimeCard = false }) {
     <div className="flex items-start justify-between mb-5">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">
-          {getGreeting()}, {user?.name?.split(' ')[0] || 'Atul'}!
+          {getGreeting()}, {user?.name?.split(' ')[0] || 'Neeraj'}!
         </h1>
         <p className="text-sm text-gray-500 mt-0.5">
           You have {user?.pending_leaves || 2} leave request pending

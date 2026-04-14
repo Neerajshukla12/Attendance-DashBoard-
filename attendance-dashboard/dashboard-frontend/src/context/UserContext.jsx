@@ -10,7 +10,7 @@ export function UserProvider({ children }) {
     fetchUser()
       .then(setUser)
       .catch(() =>
-        setUser({ name: 'Atul Nagar', pending_leaves: 2, avatar: 'AN', role: 'Senior React Developer' })
+        setUser({ name: 'Neeraj', pending_leaves: 2, avatar: 'NR', role: 'Senior React Developer' })
       );
   }, []);
 
