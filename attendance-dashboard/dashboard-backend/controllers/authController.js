@@ -8,7 +8,7 @@ const users = [
   {
     id: 1,
     name: 'Atul Nagar',
-    email: 'atul@oodles.io',
+    email: 'atul@neecorp.io',
     password: bcrypt.hashSync('password123', 10),
     role: 'Senior React Developer',
     avatar: 'AN',

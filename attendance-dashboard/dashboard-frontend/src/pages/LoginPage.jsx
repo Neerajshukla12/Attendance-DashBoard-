@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { authLogin } from '../api.js';
+import NLogo from '../components/NLogo.jsx';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -38,11 +39,12 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-500 mb-4 shadow-lg">
-            <span className="text-white text-2xl font-bold">O</span>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <NLogo size={44} />
+            <span className="text-2xl font-bold text-green-700">NeeCorp</span>
           </div>
           <h1 className="text-2xl font-bold text-gray-800">Welcome back</h1>
-          <p className="text-gray-500 text-sm mt-1">Sign in to your Oodles account</p>
+          <p className="text-gray-500 text-sm mt-1">Sign in to your NeeCorp account</p>
         </div>
 
         {/* Card */}
@@ -61,7 +63,7 @@ export default function LoginPage() {
                 type="email"
                 value={form.email}
                 onChange={set('email')}
-                placeholder="you@oodles.io"
+                placeholder="you@neecorp.io"
                 required
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition"
               />
@@ -101,7 +103,7 @@ export default function LoginPage() {
 
           {/* Demo hint */}
           <p className="mt-4 text-center text-xs text-gray-400">
-            Demo: <span className="font-medium text-gray-500">atul@oodles.io</span> / <span className="font-medium text-gray-500">password123</span>
+            Demo: <span className="font-medium text-gray-500">atul@neecorp.io</span> / <span className="font-medium text-gray-500">password123</span>
           </p>
         </div>
 
