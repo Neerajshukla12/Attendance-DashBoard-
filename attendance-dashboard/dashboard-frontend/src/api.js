@@ -33,6 +33,11 @@ export const fetchOrgEmployees = (params = {}) => {
 };
 export const fetchOrgDepartments = () => api.get('/org/departments').then(r => r.data);
 
+// Parking
+export const fetchParkingSlots  = () => api.get('/parking/slots').then(r => r.data);
+export const reserveParkingSlot = (slotId) => api.post('/parking/reserve', { slotId }).then(r => r.data);
+export const releaseParkingSlot = () => api.post('/parking/release').then(r => r.data);
+
 // Calendar
 export const fetchCalendarEvents = (month, year) =>
   api.get(`/calendar/events?month=${month}&year=${year}`).then(r => r.data);
