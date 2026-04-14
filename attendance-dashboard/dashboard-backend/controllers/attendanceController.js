@@ -154,6 +154,56 @@ export const getTeam = async (req, res) => {
   }
 };
 
+// Parse "H:MM AM/PM" → minutes since midnight
+function parseTimeMins(t) {
+  if (!t) return null;
+  const match = t.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!match) return null;
+  let h = parseInt(match[1]);
+  const m = parseInt(match[2]);
+  const period = match[3].toUpperCase();
+  if (period === 'PM' && h !== 12) h += 12;
+  if (period === 'AM' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+export const checkOut = async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const result = await pool.query(
+      'SELECT * FROM attendance WHERE user_id = $1 AND date = $2',
+      [1, today]
+    );
+    if (result.rows.length === 0) {
+      return res.status(400).json({ error: 'Not marked present today' });
+    }
+    const row = result.rows[0];
+    if (row.departure) {
+      return res.json({ present: true, check_in: row.arrival, check_out: row.departure, effective_time: row.effective_time, status: row.status });
+    }
+
+    const now = new Date();
+    const departure = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    const arrivalMins   = parseTimeMins(row.arrival);
+    const departureMins = parseTimeMins(departure);
+    let effectiveTime = null;
+    if (arrivalMins !== null && departureMins !== null) {
+      const diff = departureMins - arrivalMins;
+      effectiveTime = `${Math.floor(diff / 60)}:${String(diff % 60).padStart(2, '0')}`;
+    }
+
+    await pool.query(
+      'UPDATE attendance SET departure = $1, effective_time = $2 WHERE user_id = $3 AND date = $4',
+      [departure, effectiveTime, 1, today]
+    );
+    res.json({ present: true, check_in: row.arrival, check_out: departure, effective_time: effectiveTime, status: row.status });
+  } catch (err) {
+    console.error('checkOut error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 export const getMonthlySummary = async (req, res) => {
   const month = parseInt(req.query.month) || new Date().getMonth() + 1;
   const year  = parseInt(req.query.year)  || new Date().getFullYear();

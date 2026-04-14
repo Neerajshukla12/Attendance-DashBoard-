@@ -90,6 +90,17 @@ function parseTime12h(t) {
   return h * 60 + (m || 0);
 }
 
+// Compute live effective time string from arrival (12h "HH:MM AM") to now
+function liveEffectiveTime(arrival) {
+  if (!arrival) return null;
+  const mins = parseTime12h(arrival);
+  if (mins < 0) return null;
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const diff = Math.max(0, nowMins - mins);
+  return `${Math.floor(diff / 60)}:${String(diff % 60).padStart(2, '0')}`;
+}
+
 export default function WorkingHistory() {
   const [filter, setFilter] = useState('Week');
   const [rows, setRows] = useState([]);
@@ -97,6 +108,12 @@ export default function WorkingHistory() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [sortCol, setSortCol] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
+  const [, setTick] = useState(0); // triggers re-render every minute for live time
+
+  useEffect(() => {
+    const t = setInterval(() => setTick(n => n + 1), 60000);
+    return () => clearInterval(t);
+  }, []);
 
   const handleSort = (col) => {
     if (sortCol === col) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
@@ -198,7 +215,11 @@ export default function WorkingHistory() {
                 const dayNum = dateObj ? dateObj.getDate() : '—';
                 const dateLabel = fmtDate(r.date);
                 const isToday = dateLabel === 'Today';
-                const hours = parseHours(r.effective_time);
+                // Live effective time for today's still-in-office row
+                const displayEffective = (isToday && !r.departure)
+                  ? liveEffectiveTime(r.arrival)
+                  : r.effective_time;
+                const hours = parseHours(displayEffective);
 
                 return (
                   <tr key={i} className="border-b border-gray-50 last:border-0">
@@ -227,14 +248,14 @@ export default function WorkingHistory() {
                     {/* Effective Time */}
                     <td className="py-4 px-3">
                       <div>
-                        <span className="font-semibold text-gray-800">{r.effective_time || '—'}</span>
+                        <span className="font-semibold text-gray-800">{displayEffective || '—'}</span>
                         <span className="text-gray-400 ml-1">/ 9 hours</span>
                       </div>
                     </td>
 
                     {/* Ring progress */}
                     <td className="py-4 pl-2">
-                      <RingProgress effectiveTime={r.effective_time} isToday={isToday} />
+                      <RingProgress effectiveTime={displayEffective} isToday={isToday} />
                     </td>
                   </tr>
                 );

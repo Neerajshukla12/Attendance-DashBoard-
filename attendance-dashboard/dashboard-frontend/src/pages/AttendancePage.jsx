@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MdCheckCircle, MdCancel, MdAccessTime, MdHome } from 'react-icons/md';
+import { MdCheckCircle, MdCancel, MdAccessTime, MdHome, MdDownload } from 'react-icons/md';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import GreetingSection from '../components/GreetingSection.jsx';
 import { fetchMonthlySummary, fetchAttendanceCalendar } from '../api.js';
@@ -87,6 +87,29 @@ export default function AttendancePage() {
   });
 
   const thClass = 'text-left text-xs font-medium text-gray-500 pb-2 cursor-pointer select-none whitespace-nowrap';
+
+  const exportCSV = () => {
+    const header = ['Date', 'Day', 'Check-in', 'Check-out', 'Effective Time', 'Status'];
+    const rows = sorted.map(r => {
+      const d = new Date(r.date);
+      return [
+        `${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()}`,
+        DAYS[d.getDay()],
+        r.check_in  || '',
+        r.check_out || '',
+        r.effective_time || '',
+        r.status || '',
+      ];
+    });
+    const csv = [header, ...rows].map(row => row.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `attendance_${MONTHS[month-1]}_${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-4">
@@ -193,7 +216,17 @@ export default function AttendancePage() {
 
       {/* Log Table */}
       <div className="card">
-        <h2 className="text-base font-semibold text-gray-800 mb-3">Detailed Log</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-gray-800">Detailed Log</h2>
+          {sorted.length > 0 && (
+            <button
+              onClick={exportCSV}
+              className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-600 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:border-blue-300 transition"
+            >
+              <MdDownload size={14} /> Export CSV
+            </button>
+          )}
+        </div>
         {loading ? (
           <div className="h-32 animate-pulse bg-gray-100 rounded-lg" />
         ) : calendar.length === 0 ? (

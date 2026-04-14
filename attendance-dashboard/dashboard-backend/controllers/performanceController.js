@@ -17,14 +17,32 @@ export const getScore = async (_req, res) => {
   });
 };
 
-export const getGoals = async (_req, res) => {
-  res.json([
-    { id: 1, title: 'Complete React certification',      due_date: '2026-05-30', progress: 65,  status: 'On Track'  },
-    { id: 2, title: 'Improve code review turnaround',   due_date: '2026-04-30', progress: 40,  status: 'At Risk'   },
-    { id: 3, title: 'Mentor 2 junior developers',       due_date: '2026-06-30', progress: 100, status: 'Completed' },
-    { id: 4, title: 'Reduce bug count by 20%',          due_date: '2026-05-15', progress: 75,  status: 'On Track'  },
-    { id: 5, title: 'Write 3 internal tech articles',   due_date: '2026-07-01', progress: 33,  status: 'On Track'  },
-  ]);
+// In-memory goal store so updates persist within a session
+const goals = [
+  { id: 1, title: 'Complete React certification',      due_date: '2026-05-30', progress: 65,  status: 'On Track'  },
+  { id: 2, title: 'Improve code review turnaround',   due_date: '2026-04-30', progress: 40,  status: 'At Risk'   },
+  { id: 3, title: 'Mentor 2 junior developers',       due_date: '2026-06-30', progress: 100, status: 'Completed' },
+  { id: 4, title: 'Reduce bug count by 20%',          due_date: '2026-05-15', progress: 75,  status: 'On Track'  },
+  { id: 5, title: 'Write 3 internal tech articles',   due_date: '2026-07-01', progress: 33,  status: 'On Track'  },
+];
+
+function deriveStatus(progress, due_date) {
+  if (progress >= 100) return 'Completed';
+  if (new Date(due_date) < new Date()) return 'Overdue';
+  if (progress < 50) return 'At Risk';
+  return 'On Track';
+}
+
+export const getGoals = async (_req, res) => res.json(goals);
+
+export const updateGoalProgress = async (req, res) => {
+  const id = parseInt(req.params.id);
+  const progress = Math.min(100, Math.max(0, parseInt(req.body.progress) || 0));
+  const goal = goals.find(g => g.id === id);
+  if (!goal) return res.status(404).json({ error: 'Goal not found' });
+  goal.progress = progress;
+  goal.status = deriveStatus(progress, goal.due_date);
+  res.json(goal);
 };
 
 export const getReviews = async (_req, res) => {

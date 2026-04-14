@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CircularProgressbarWithChildren, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 import { MdFingerprint } from 'react-icons/md';
-import { fetchAttendanceStatus, markPresent } from '../api.js';
+import { fetchAttendanceStatus, markPresent, checkOut } from '../api.js';
 
 function getTimeLeft() {
   const now = new Date();
@@ -17,6 +17,7 @@ export default function TodayCard() {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
   const [timeLeft, setTimeLeft] = useState(getTimeLeft());
   const [secs, setSecs] = useState(59);
 
@@ -43,6 +44,15 @@ export default function TodayCard() {
       setStatus(updated);
     } catch { /* ignore */ }
     setMarking(false);
+  };
+
+  const handleCheckOut = async () => {
+    setCheckingOut(true);
+    try {
+      const updated = await checkOut();
+      setStatus(updated);
+    } catch { /* ignore */ }
+    setCheckingOut(false);
   };
 
   // Parse "HH:MM:SS" effective_time string
@@ -99,7 +109,12 @@ export default function TodayCard() {
         <div className="flex-1">
           <MdFingerprint size={32} className="text-blue-400 mb-2" />
           {status?.present ? (
-            <p className="text-sm text-gray-600">You are marked as present today!</p>
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">You are marked as present today!</p>
+              <p className="text-xs text-gray-400">In: <span className="font-semibold text-gray-600">{status.check_in || '—'}</span>
+                {status.check_out && <> &nbsp;·&nbsp; Out: <span className="font-semibold text-gray-600">{status.check_out}</span></>}
+              </p>
+            </div>
           ) : (
             <>
               <p className="text-sm text-gray-600 leading-snug">You have not marked yourself as present today!</p>
@@ -128,17 +143,38 @@ export default function TodayCard() {
           </CircularProgressbarWithChildren>
         </div>
       </div>
-      <button
-        onClick={!status?.present ? handleMarkPresent : undefined}
-        disabled={marking || status?.present}
-        className={`mt-4 w-full py-2.5 text-sm font-semibold rounded-xl transition
-          ${status?.present
-            ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
-            : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
-          }`}
-      >
-        {marking ? 'Marking…' : 'Mark Present'}
-      </button>
+      <div className="mt-4 flex gap-2">
+        {/* Mark Present */}
+        <button
+          onClick={!status?.present ? handleMarkPresent : undefined}
+          disabled={marking || status?.present}
+          className={`flex-1 py-2.5 text-sm font-semibold rounded-xl transition
+            ${status?.present
+              ? 'bg-blue-100 text-blue-300 cursor-not-allowed'
+              : 'bg-blue-400 text-white hover:bg-blue-500 disabled:opacity-60'
+            }`}
+        >
+          {marking ? 'Marking…' : 'Mark Present'}
+        </button>
+
+        {/* Check Out — only visible when present and not yet checked out */}
+        {status?.present && !status?.check_out && (
+          <button
+            onClick={handleCheckOut}
+            disabled={checkingOut}
+            className="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-green-500 text-white hover:bg-green-600 disabled:opacity-60 transition"
+          >
+            {checkingOut ? 'Checking out…' : 'Check Out'}
+          </button>
+        )}
+
+        {/* Checked-out confirmation */}
+        {status?.present && status?.check_out && (
+          <div className="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-gray-100 text-gray-500 text-center cursor-default">
+            Out: {status.check_out}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

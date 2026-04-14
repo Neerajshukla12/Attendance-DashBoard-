@@ -9,6 +9,7 @@ export const fetchUser = () => api.get('/user').then(r => r.data);
 // Attendance
 export const fetchAttendanceStatus = () => api.get('/attendance/status').then(r => r.data);
 export const markPresent = () => api.post('/attendance/mark-present').then(r => r.data);
+export const checkOut    = () => api.post('/attendance/check-out').then(r => r.data);
 export const fetchAttendanceStats = () => api.get('/attendance/stats').then(r => r.data);
 export const fetchMyAttendance = () => api.get('/attendance/my-attendance').then(r => r.data);
 export const fetchTeam = () => api.get('/attendance/team').then(r => r.data);
@@ -23,7 +24,8 @@ export const fetchAttendanceCalendar = (month, year) =>
 
 // Performance
 export const fetchPerformanceScore   = () => api.get('/performance/score').then(r => r.data);
-export const fetchPerformanceGoals   = () => api.get('/performance/goals').then(r => r.data);
+export const fetchPerformanceGoals      = ()             => api.get('/performance/goals').then(r => r.data);
+export const updatePerformanceGoal      = (id, progress) => api.patch(`/performance/goals/${id}`, { progress }).then(r => r.data);
 export const fetchPerformanceReviews = () => api.get('/performance/reviews').then(r => r.data);
 
 // Org

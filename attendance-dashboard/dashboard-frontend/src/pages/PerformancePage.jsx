@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MdStar, MdStarBorder, MdStarHalf, MdTrendingUp, MdCheckCircle, MdWarning, MdAccessTime } from 'react-icons/md';
 import GreetingSection from '../components/GreetingSection.jsx';
-import { fetchPerformanceScore, fetchPerformanceGoals, fetchPerformanceReviews } from '../api.js';
+import { fetchPerformanceScore, fetchPerformanceGoals, fetchPerformanceReviews, updatePerformanceGoal } from '../api.js';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, LineElement, CategoryScale, LinearScale,
@@ -78,10 +78,12 @@ function ProgressBar({ pct, color = '#16a34a' }) {
 }
 
 export default function PerformancePage() {
-  const [score,   setScore]   = useState(null);
-  const [goals,   setGoals]   = useState([]);
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [score,    setScore]    = useState(null);
+  const [goals,    setGoals]    = useState([]);
+  const [reviews,  setReviews]  = useState([]);
+  const [loading,  setLoading]  = useState(true);
+  const [editing,  setEditing]  = useState(null); // { id, progress }
+  const [saving,   setSaving]   = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -94,6 +96,17 @@ export default function PerformancePage() {
       setReviews(rv);
     }).finally(() => setLoading(false));
   }, []);
+
+  const handleSaveGoal = async (id) => {
+    if (!editing || editing.id !== id) return;
+    setSaving(true);
+    try {
+      const updated = await updatePerformanceGoal(id, editing.progress);
+      setGoals(prev => prev.map(g => g.id === id ? updated : g));
+      setEditing(null);
+    } catch { /* ignore */ }
+    setSaving(false);
+  };
 
   /* Chart data */
   const chartData = {
@@ -185,6 +198,8 @@ export default function PerformancePage() {
             {goals.map(g => {
               const sc = STATUS_CONFIG[g.status] || STATUS_CONFIG['On Track'];
               const barColor = g.status === 'Completed' ? '#3b82f6' : g.status === 'At Risk' ? '#f59e0b' : '#16a34a';
+              const isEditing = editing?.id === g.id;
+              const displayProgress = isEditing ? editing.progress : g.progress;
               return (
                 <div key={g.id} className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
@@ -197,10 +212,43 @@ export default function PerformancePage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="flex-1">
-                      <ProgressBar pct={g.progress} color={barColor} />
-                    </div>
-                    <span className="text-xs font-semibold text-gray-600 w-9 text-right">{g.progress}%</span>
+                    {isEditing ? (
+                      <input
+                        type="range" min={0} max={100}
+                        value={editing.progress}
+                        onChange={e => setEditing({ id: g.id, progress: parseInt(e.target.value) })}
+                        className="flex-1 accent-blue-500"
+                      />
+                    ) : (
+                      <div className="flex-1">
+                        <ProgressBar pct={g.progress} color={barColor} />
+                      </div>
+                    )}
+                    <span className="text-xs font-semibold text-gray-600 w-9 text-right">{displayProgress}%</span>
+                    {isEditing ? (
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => handleSaveGoal(g.id)}
+                          disabled={saving}
+                          className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60"
+                        >
+                          {saving ? '…' : 'Save'}
+                        </button>
+                        <button
+                          onClick={() => setEditing(null)}
+                          className="text-[10px] font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-500 hover:bg-gray-200"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setEditing({ id: g.id, progress: g.progress })}
+                        className="text-[10px] text-gray-400 hover:text-blue-500 font-medium"
+                      >
+                        Edit
+                      </button>
+                    )}
                   </div>
                 </div>
               );
