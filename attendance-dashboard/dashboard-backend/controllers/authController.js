@@ -11,7 +11,7 @@ const users = [
     email: 'neeraj@neecorp.io',
     password: bcrypt.hashSync('password123', 10),
     role: 'Senior React Developer',
-    avatar: 'AN',
+    avatar: 'NR',
   },
 ];
 let nextId = 2;
