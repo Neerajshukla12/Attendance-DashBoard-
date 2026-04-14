@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { FiSearch, FiMail, FiBell, FiMenu } from 'react-icons/fi';
+import { FiSearch, FiMail, FiBell, FiMenu, FiLogOut } from 'react-icons/fi';
 import { useUser } from '../context/UserContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const navItems = [
   { label: 'Dashboard', path: '/' },
@@ -14,6 +15,9 @@ export default function Navbar({ onHamburgerClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useUser();
+  const { logout } = useAuth();
+
+  const handleLogout = () => { logout(); navigate('/login', { replace: true }); };
 
   return (
     <header className="h-14 bg-white border-b border-gray-100 flex items-center px-4 gap-4 sticky top-0 z-20 shrink-0">
@@ -69,10 +73,15 @@ export default function Navbar({ onHamburgerClick }) {
           <span className="text-sm font-medium text-gray-700 hidden sm:block">
             {user?.name || 'Loading…'}
           </span>
-          <svg className="w-3 h-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
         </div>
+
+        <button
+          onClick={handleLogout}
+          title="Logout"
+          className="p-1.5 text-gray-400 hover:text-red-500 transition"
+        >
+          <FiLogOut size={17} />
+        </button>
       </div>
     </header>
   );
