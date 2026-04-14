@@ -33,6 +33,10 @@ export const fetchOrgEmployees = (params = {}) => {
 };
 export const fetchOrgDepartments = () => api.get('/org/departments').then(r => r.data);
 
+// Calendar
+export const fetchCalendarEvents = (month, year) =>
+  api.get(`/calendar/events?month=${month}&year=${year}`).then(r => r.data);
+
 // Leave
 export const fetchWeeklyPattern = () => api.get('/leave/weekly-pattern').then(r => r.data);
 export const fetchMonthlyStats = () => api.get('/leave/monthly-stats').then(r => r.data);
