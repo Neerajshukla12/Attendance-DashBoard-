@@ -61,7 +61,7 @@ export default function MyAttendanceCard() {
   if (!data) return <div className="card h-44 animate-pulse bg-gray-100" />;
 
   return (
-    <div className="card flex flex-col gap-2 w-full">
+    <div className="card flex flex-col gap-2 w-full h-full">
       {/* Header */}
       <div className="flex items-center justify-between mb-1">
         <h2 className="text-base font-semibold text-gray-800">My Attendance</h2>

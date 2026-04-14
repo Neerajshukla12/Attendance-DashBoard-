@@ -12,10 +12,10 @@ export default function DashboardPage() {
       <GreetingSection />
 
       {/* Top row: TodayCard(30%) | StatsGrid(20%+20%) | MyAttendance(30%) */}
-      <div className="grid grid-cols-1 lg:grid-cols-10 gap-4">
-        <div className="lg:col-span-3 flex"><TodayCard /></div>
-        <div className="lg:col-span-4 flex"><StatsGrid /></div>
-        <div className="lg:col-span-3 flex"><MyAttendanceCard /></div>
+      <div className="grid grid-cols-1 lg:grid-cols-10 gap-4 items-stretch">
+        <div className="lg:col-span-3"><TodayCard /></div>
+        <div className="lg:col-span-4"><StatsGrid /></div>
+        <div className="lg:col-span-3"><MyAttendanceCard /></div>
       </div>
 
       {/* Bottom row: TeamTable | WorkingHistory */}

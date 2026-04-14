@@ -21,10 +21,10 @@ export default function StatsGrid() {
   }, []);
 
   return (
-    <div className="grid grid-cols-2 gap-3 w-full">
+    <div className="grid grid-cols-2 gap-3 w-full h-full">
       {STATS_CONFIG.map(({ key, label, Icon, iconBg, iconColor }, i) => (
         stats ? (
-          <div key={i} className="card flex flex-col gap-1">
+          <div key={i} className="card flex flex-col gap-1 h-full">
             <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
               <Icon size={18} className={iconColor} />
             </div>
