@@ -27,6 +27,7 @@ export default function TodayCard() {
       .finally(() => setLoading(false));
   }, []);
 
+  // Tick every second: drives countdown AND live in-office % (computeHoursWorked uses current time)
   useEffect(() => {
     const t = setInterval(() => {
       setTimeLeft(getTimeLeft());
@@ -44,12 +45,41 @@ export default function TodayCard() {
     setMarking(false);
   };
 
+  // Parse "HH:MM:SS" effective_time string
   const parseHours = (t) => {
     if (!t) return 0;
     const parts = t.split(':').map(Number);
     return parts[0] + (parts[1] || 0) / 60;
   };
-  const hoursWorked = parseHours(status?.effective_time);
+
+  // Parse 12h check_in like "10:33 AM" → decimal hours
+  const parseCheckinHours = (t) => {
+    if (!t) return null;
+    const match = t.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    if (!match) return null;
+    let h = parseInt(match[1]);
+    const m = parseInt(match[2]);
+    const period = match[3].toUpperCase();
+    if (period === 'PM' && h !== 12) h += 12;
+    if (period === 'AM' && h === 12) h = 0;
+    return h + m / 60;
+  };
+
+  // Live hours: use effective_time if checked out, else compute from check_in to now
+  const computeHoursWorked = () => {
+    if (status?.effective_time) return parseHours(status.effective_time);
+    if (status?.present && status?.check_in && !status?.check_out) {
+      const checkInH = parseCheckinHours(status.check_in);
+      if (checkInH !== null) {
+        const now = new Date();
+        const nowH = now.getHours() + now.getMinutes() / 60;
+        return Math.max(0, nowH - checkInH);
+      }
+    }
+    return 0;
+  };
+
+  const hoursWorked = computeHoursWorked();
   const pct = Math.min(Math.round((hoursWorked / 9) * 100), 100);
   const displayPct = status?.present ? pct : 33;
   const isGood = displayPct >= 80;
