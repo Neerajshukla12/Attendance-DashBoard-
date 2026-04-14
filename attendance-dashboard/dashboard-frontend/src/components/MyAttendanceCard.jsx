@@ -40,8 +40,8 @@ function AttendanceRing({ data }) {
         ))}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <p className="text-base font-bold text-gray-800 leading-tight">{data.total}</p>
-        <p className="text-[10px] text-gray-400 leading-tight">/{data.out_of}</p>
+        <p className="text-lg font-bold text-gray-800 leading-tight">{data.total}</p>
+        <p className="text-xs text-gray-400 leading-tight">/{data.out_of}</p>
       </div>
     </div>
   );
@@ -69,13 +69,13 @@ export default function MyAttendanceCard() {
       </div>
 
       {/* Body: legend LEFT, donut RIGHT */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-1">
         {/* Legend — vertical list */}
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 flex flex-col justify-around h-full">
           {SEGMENTS.map((s) => (
             <div key={s.key} className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-              <span className="text-xs text-gray-700">
+              <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+              <span className="text-sm text-gray-700">
                 <span className="font-semibold">{data[s.key]}</span>
                 <span className="text-gray-400 ml-1">{s.label}</span>
               </span>
