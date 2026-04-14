@@ -9,6 +9,7 @@ import orgRoutes from './routes/orgRoutes.js';
 import calendarRoutes from './routes/calendarRoutes.js';
 import parkingRoutes from './routes/parkingRoutes.js';
 import recruitRoutes from './routes/recruitRoutes.js';
+import messagesRoutes from './routes/messagesRoutes.js';
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ app.use('/api/org', orgRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/parking', parkingRoutes);
 app.use('/api/recruit', recruitRoutes);
+app.use('/api/messages', messagesRoutes);
 
 // Health check
 app.get('/', (_req, res) => res.json({ status: 'ok', message: 'LexCorp Dashboard API running' }));

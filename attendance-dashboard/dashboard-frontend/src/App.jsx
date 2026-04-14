@@ -10,6 +10,7 @@ import OrgPage from './pages/OrgPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import ParkingPage from './pages/ParkingPage.jsx';
 import RecruitPage from './pages/RecruitPage.jsx';
+import MessagesPage from './pages/MessagesPage.jsx';
 
 function Placeholder({ title }) {
   return (
@@ -33,7 +34,7 @@ export default function App() {
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="parking" element={<ParkingPage />} />
             <Route path="recruit" element={<RecruitPage />} />
-            <Route path="messages" element={<Placeholder title="Messages" />} />
+            <Route path="messages" element={<MessagesPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
