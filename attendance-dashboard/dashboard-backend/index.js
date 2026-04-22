@@ -38,7 +38,7 @@ app.use('/api/recruit', recruitRoutes);
 app.use('/api/messages', messagesRoutes);
 
 // Health check
-app.get('/', (_req, res) => res.json({ status: 'ok', message: 'LexCorp Dashboard API running' }));
+app.get('/', (_req, res) => res.json({ status: 'ok', message: 'NeeCorp Dashboard API running' }));
 
 // 404 handler
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));

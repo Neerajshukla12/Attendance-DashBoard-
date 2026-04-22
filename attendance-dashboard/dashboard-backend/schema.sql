@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS monthly_leave_stats (
 
 INSERT INTO users (name, email, role, avatar, department, pending_leaves)
 VALUES
-  ('Atul Nagar', 'atul@lexcorp.com', 'Senior React Developer', 'AN', 'Engineering', 2),
+  ('Neeraj Shukla', 'neeraj@lexcorp.com', 'Senior React Developer', 'AN', 'Engineering', 2),
   ('Divyansh', 'divyansh@lexcorp.com', 'Senior React Developer', 'D', 'Engineering', 1),
   ('Shashank Shukla', 'shashank@lexcorp.com', 'Assistant React Developer', 'SS', 'Engineering', 0),
   ('Neha', 'neha@lexcorp.com', 'Assistant Backend Developer', 'N', 'Engineering', 0),
